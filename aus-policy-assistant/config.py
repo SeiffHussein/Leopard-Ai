@@ -19,7 +19,7 @@ COLLECTION_NAME = "aus_policies"
 # --- Ollama models ---
 EMBED_MODEL = "nomic-embed-text"
 LLM_MODEL = "qwen3:8b"     # used from milestone 2
-JUDGE_MODEL = "qwen3:14b"  # used from milestone 4
+# No LLM judge: eval answers are graded by hand (decision 2026-11-29).
 
 EMBED_BATCH_SIZE = 32      # texts per Ollama embed call
 
@@ -31,6 +31,12 @@ LLM_MAX_TOKENS = 600       # cap on answer length
 
 # --- Retrieval (src/retrieve.py) ---
 TOP_K = 5                  # passages given to the LLM
+# "vector" (A), "hybrid" (B: BM25 + vector, reciprocal rank fusion) or
+# "rerank" (C: hybrid, then a cross-encoder re-orders the candidates).
+RETRIEVAL_MODE = "vector"
+CANDIDATES = 20            # results taken from each search before fusing / reranking
+RRF_K = 60                 # reciprocal rank fusion constant (the usual default)
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 # Refuse without calling the LLM when the best passage scores below this
 # (cosine similarity, 0-1). Provisional value from eval/dev_questions.jsonl;
 # see DECISIONS.md. Never tuned on the frozen eval set.

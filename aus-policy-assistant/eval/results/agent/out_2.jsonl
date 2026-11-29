@@ -1,0 +1,34 @@
+{"key": "q023:6090a22888d5", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": ""}
+{"key": "q014:81abafaa082b", "accuracy": "correct", "citations": {"1": true}, "note": "says yes and how to enroll; installment amounts not asked"}
+{"key": "q027:e461ac70a457", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q004:e53c2c48b145", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": ""}
+{"key": "q020:542084fdbb35", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q016:fa0cc7cb32c2", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": ""}
+{"key": "q022:d0def399b616", "accuracy": "wrong", "citations": {"1": false}, "note": "misses the full-time-only rule and implies renewing keeps the room; cited chunk is cut off before the loss-of-right sentence"}
+{"key": "q033:af3e02b919c4", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q027:cbe2cff67f3a", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q004:0b611d45eb7d", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q033:38e62d6860a1", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q017:7ed30669942d", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": ""}
+{"key": "q017:40caa6303885", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q005:b8935436adc2", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q016:25e053b7452f", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q016:4a419be5b5ab", "accuracy": "wrong", "citations": {"1": true, "2": true}, "note": "applies the conduct office's parental-notification rule to the counseling center, implying counselors may tell parents"}
+{"key": "q022:d6d748f9f9d3", "accuracy": "partial", "citations": {"1": true, "2": true, "3": false}, "note": "gets the full-time-only rule but states loss as certain where gold says the agreement can be terminated; source 3 does not say dropping to part-time cancels the agreement"}
+{"key": "q014:9e8c093e5469", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "says yes and how to enroll; installment amounts not asked"}
+{"key": "q027:a4de2896dc70", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q023:5f8069b10581", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": ""}
+{"key": "q008:79d687a380da", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q004:80b5db7b04eb", "accuracy": "wrong", "citations": {"1": false, "2": false}, "note": "says W is given after the 13th week and misstates the transcript rule; neither source supports these claims"}
+{"key": "q017:4bbadc16f2a7", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q008:22e7d33d7d63", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q023:247094258af2", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q033:d50aa14c09c3", "accuracy": "wrong", "citations": {"1": false}, "note": "gives February 25 instead of January 18"}
+{"key": "q011:522f70b76774", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q011:11ab919fbf7a", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q022:cdcc58483915", "accuracy": "wrong", "citations": {"1": false, "2": true}, "note": "bases the answer on renewal instead of the full-time-only rule; source 1 is cut off before the loss-of-right sentence"}
+{"key": "q031:a704680dc824", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q005:295cf87fc143", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q005:ca8f07d44a22", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q011:2ab00be8fa5f", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q014:a8847ac018aa", "accuracy": "correct", "citations": {"1": true}, "note": "says yes and how to enroll; installment amounts not asked"}

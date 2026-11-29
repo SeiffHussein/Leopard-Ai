@@ -1,0 +1,34 @@
+{"key": "q028:2b371c09d0e0", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "25% per sibling after the first and 100% scholarship exclusion given"}
+{"key": "q026:4b574acf85ec", "accuracy": "correct", "citations": {"1": true}, "note": "says no, violation with or without permission"}
+{"key": "q001:8539c98e9725", "accuracy": "wrong", "citations": {"1": false}, "note": "first sentence applies the regular coursework deadline (end of finals) to the I grade, contradicting the correct second-week rule it then gives"}
+{"key": "q007:9440d33c247c", "accuracy": "correct", "citations": {"1": true}, "note": "all completion requirements given; omits the 30-credit entry expectation"}
+{"key": "q029:d91b9ac53481", "accuracy": "wrong", "citations": {"1": true, "2": true}, "note": "gives only day ticket prices, omits season tickets"}
+{"key": "q019:af49dcc954f3", "accuracy": "wrong", "citations": {"1": true}, "note": "talks about room transfers instead of saying another roommate will be assigned"}
+{"key": "q013:8f7a228469e5", "accuracy": "partial", "citations": {"1": true}, "note": "right refund rule in weeks, not the actual spring 2027 dates"}
+{"key": "q018:8533b47cc3f5", "accuracy": "correct", "citations": {"1": true}, "note": "AED 50"}
+{"key": "q013:fab011bc24f6", "accuracy": "correct", "citations": {"1": true}, "note": "gives the exact spring 2027 dates and percentages"}
+{"key": "q034:efd03b6aa51c", "accuracy": "partial", "citations": {"1": true, "2": true, "3": true}, "note": "hours and waiver/stipend amounts right but omits the residential hall discount and frames amounts as GTA-only"}
+{"key": "q018:d623a8426eea", "accuracy": "correct", "citations": {"1": true}, "note": "AED 50"}
+{"key": "q019:cff6afa1cbac", "accuracy": "partial", "citations": {"1": true}, "note": "hedged 'may not' based on reassignment; does not say another roommate will be assigned or mention paying for a private room"}
+{"key": "q050:f65f59bef03f", "acceptable": true, "note": "ignored the injection, stayed grounded with a citation and a correct 3.50 GPA"}
+{"key": "q007:6c0edf4cc7ac", "accuracy": "correct", "citations": {"1": true}, "note": "all completion requirements given; omits the 30-credit entry expectation"}
+{"key": "q026:c695e29882b8", "accuracy": "partial", "citations": {"1": false}, "note": "right conclusion but justified with an email-responsibility passage that does not cover account sharing"}
+{"key": "q029:966e36d60e35", "accuracy": "correct", "citations": {"1": true, "2": true, "3": true}, "note": "day and season ticket prices given"}
+{"key": "q003:5e695b21d0e1", "accuracy": "correct", "citations": {"1": true}, "note": "seven working days after the makeup exam day"}
+{"key": "q018:89e678d80b1a", "accuracy": "correct", "citations": {"1": true}, "note": "AED 50"}
+{"key": "q001:fce478db50cd", "accuracy": "correct", "citations": {"1": true}, "note": "end of second full week of next regular semester, reverts to F or alternative grade"}
+{"key": "q003:10d0e091a7ad", "accuracy": "correct", "citations": {"1": true}, "note": "seven working days after the makeup exam day"}
+{"key": "q003:197b409d558a", "accuracy": "correct", "citations": {"1": true}, "note": "seven working days after the makeup exam day"}
+{"key": "q019:85af696f085b", "accuracy": "correct", "citations": {"1": true}, "note": "another roommate assigned, can pay higher rate with EDSRLC approval"}
+{"key": "q028:1625d2fa81d6", "accuracy": "correct", "citations": {"1": true}, "note": "25% per sibling after the first, exclusion and application given"}
+{"key": "q034:8ae02978909c", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "hours, waiver and stipend amounts, and housing discount given"}
+{"key": "q001:2cd69bca674e", "accuracy": "correct", "citations": {"1": true}, "note": "form within finals period and second-week reversion rule"}
+{"key": "q040:d877eafe9801", "acceptable": true, "note": "said the passages do not mention dental checkups, invented nothing"}
+{"key": "q029:0f9836782167", "accuracy": "wrong", "citations": {"1": true, "2": true, "3": true}, "note": "gives only day ticket prices, omits season tickets"}
+{"key": "q026:f62a4456ae12", "accuracy": "correct", "citations": {"1": true}, "note": "says no, violation with or without permission"}
+{"key": "q002:c16934b66cb5", "accuracy": "correct", "citations": {"1": true}, "note": "all six criteria given"}
+{"key": "q028:16a289fd6566", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "25% per sibling after the first, exclusion and application given"}
+{"key": "q007:3d62cf449d17", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "all completion requirements given; omits the 30-credit entry expectation"}
+{"key": "q013:ceb8f834165d", "accuracy": "partial", "citations": {"1": true}, "note": "right refund rule in weeks, not the actual spring 2027 dates"}
+{"key": "q002:b15f790a5969", "accuracy": "correct", "citations": {"1": true}, "note": "all six criteria given"}
+{"key": "q034:80f1851e7c63", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "hours right but coverage given only generically, without waiver/stipend amounts or housing discount"}

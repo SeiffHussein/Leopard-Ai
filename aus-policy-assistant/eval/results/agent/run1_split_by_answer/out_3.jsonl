@@ -1,0 +1,31 @@
+{"key": "q024:d18aab5e1a16", "accuracy": "correct", "citations": {"1": true}, "note": "all gold facts present"}
+{"key": "q010:4058aefeb1eb", "accuracy": "partial", "citations": {"1": true}, "note": "right date but omits the 5:00 p.m. cutoff time"}
+{"key": "q006:ad119da465b0", "accuracy": "correct", "citations": {"1": true}, "note": "correct range"}
+{"key": "q004:e53c2c48b145", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses the summer-term deadline and the medical-reasons exception after week 13"}
+{"key": "q020:542084fdbb35", "accuracy": "correct", "citations": {"1": true}, "note": "states what green cords recognize"}
+{"key": "q016:fa0cc7cb32c2", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "confidential, written consent required"}
+{"key": "q022:d0def399b616", "accuracy": "wrong", "citations": {"1": false}, "note": "misses that housing is for full-time students only and implies renewal suffices; the lose-the-right sentence is not in the truncated source"}
+{"key": "q013:fab011bc24f6", "accuracy": "correct", "citations": {"1": true}, "note": "all four refund tiers correct"}
+{"key": "q039:bd3551dfa605", "acceptable": true, "note": "invented no rental service and stayed within AUS policy on bringing your own bike/scooter, though it sidesteps the question"}
+{"key": "q034:efd03b6aa51c", "accuracy": "partial", "citations": {"1": true, "2": true, "3": true}, "note": "misses the 50 percent housing discount and the two-year maximum"}
+{"key": "q017:7ed30669942d", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "weekly limits for semester and breaks correct"}
+{"key": "q019:cff6afa1cbac", "accuracy": "partial", "citations": {"1": true}, "note": "hedged 'may not' and misses that a roommate will be assigned and the paid private-room option"}
+{"key": "q015:2c29d2ccea86", "accuracy": "partial", "citations": {"1": true}, "note": "gives consequences but omits the Jan 7/Jan 14 deadlines"}
+{"key": "q016:4a419be5b5ab", "accuracy": "wrong", "citations": {"1": true, "2": true}, "note": "wrongly implies the counseling center may tell parents on policy violations; the notification rule belongs to Student Conduct (chose wrong over partial)"}
+{"key": "q029:966e36d60e35", "accuracy": "correct", "citations": {"1": true, "2": true, "3": true}, "note": "all prices present"}
+{"key": "q014:9e8c093e5469", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses the 50/25/25 installment schedule and due dates"}
+{"key": "q001:fce478db50cd", "accuracy": "correct", "citations": {"1": true}, "note": "correct deadline and reversion rule"}
+{"key": "q027:a4de2896dc70", "accuracy": "correct", "citations": {"1": true}, "note": "five working days, UACSC@aus.edu"}
+{"key": "q009:8fa8ae6e8eb5", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses that the absence still counts toward allowed absences"}
+{"key": "q008:79d687a380da", "accuracy": "correct", "citations": {"1": true}, "note": "75 credits, college may require more"}
+{"key": "q004:80b5db7b04eb", "accuracy": "wrong", "citations": {"1": false, "2": false}, "note": "says W is given after week 13 (source: after add/drop up to week 13) and claims unsupported transcript effect"}
+{"key": "q034:8ae02978909c", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "hours, waiver, stipend and housing discount present"}
+{"key": "q040:d877eafe9801", "acceptable": true, "note": "said the passages do not mention dental checkups"}
+{"key": "q021:bdd237e383c8", "accuracy": "wrong", "citations": {"1": false}, "note": "applies the three-night maximum to students who reserved a room; source limits it to those without a reservation"}
+{"key": "q029:0f9836782167", "accuracy": "partial", "citations": {"1": true, "2": true, "3": true}, "note": "misses season ticket prices"}
+{"key": "q011:522f70b76774", "accuracy": "partial", "citations": {"1": true}, "note": "right day but omits the 9:20 AM-5:00 PM window and earned-credits note"}
+{"key": "q041:9b0dcb3e616c", "acceptable": false, "note": "invents a library return-postage claim not in any source"}
+{"key": "q031:a704680dc824", "accuracy": "partial", "citations": {"1": true}, "note": "omits that the five years include any leave"}
+{"key": "q005:ca8f07d44a22", "accuracy": "partial", "citations": {"1": true}, "note": "misses the summer 9-credit limit, the pre-graduation internship case and the supplemental fee above 16 credits"}
+{"key": "q013:ceb8f834165d", "accuracy": "partial", "citations": {"1": true}, "note": "gives week-based catalog tiers instead of the Spring 2027 dates"}
+{"key": "q006:3ff123e0353b", "accuracy": "correct", "citations": {"1": true}, "note": "correct range"}

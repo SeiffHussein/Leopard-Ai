@@ -125,9 +125,26 @@ HTML_DROP_CLASSES = ["pane-menu-tree", "pane-search-result"]
 HEADING_MARK = "\x00H"  # temporary marker; can't appear in real page text
 
 
+def decode_cfemail(encoded: str) -> str:
+    """Decode an email hidden by Cloudflare's email protection.
+
+    aus.edu pages show "[email protected]" and keep the address in a
+    data-cfemail attribute: hex bytes where the first byte is a key and each
+    following byte XOR the key is one character of the address."""
+    data = bytes.fromhex(encoded)
+    return "".join(chr(b ^ data[0]) for b in data[1:])
+
+
+def unhide_emails(soup: BeautifulSoup) -> None:
+    """Put the real address back wherever Cloudflare hid one."""
+    for tag in soup.find_all(attrs={"data-cfemail": True}):
+        tag.replace_with(decode_cfemail(tag["data-cfemail"]))
+
+
 def load_html(path: Path) -> list[Section]:
     """Load an HTML page. Headings come from the h1-h4 tags."""
     soup = BeautifulSoup(path.read_bytes(), "html.parser")
+    unhide_emails(soup)                       # public contacts are meant to be shown
     for tag in soup(HTML_DROP_TAGS):          # menus, scripts, forms: not policy text
         tag.decompose()
     for tag in soup.find_all(class_=HTML_DROP_CLASSES):  # unrelated site widgets

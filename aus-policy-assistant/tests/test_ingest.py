@@ -527,3 +527,16 @@ def test_outdated_document_is_flagged_at_ingest(tmp_path, capsys, source_row):
     (raw / "sample-policy.html").write_text("<h1>Fees</h1><p>Fees for the academic year 2024-2025.</p>")
     collect_chunks(raw, {"sample-policy": source_row})
     assert "outdated edition" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- hidden emails
+
+def test_cloudflare_hidden_emails_are_decoded(tmp_path):
+    from src.ingest import decode_cfemail
+    assert decode_cfemail("712430322232311004025f141504") == "UACSC@aus.edu"
+    page = tmp_path / "conduct.html"
+    page.write_text('<h1>Appeals</h1><p>Email the committee at <a href="/cdn-cgi/l/email-protection#x">'
+                    '<span class="__cf_email__" data-cfemail="712430322232311004025f141504">[email&#160;protected]'
+                    '</span></a> within five days.</p>')
+    text = " ".join(load_html(page)[0].lines)
+    assert "UACSC@aus.edu" in text and "protected" not in text

@@ -289,3 +289,10 @@ def test_follow_up_level(question, last_level, expected):
 def test_mentioned_level(question, level):
     from src.retrieve import mentioned_level
     assert mentioned_level(question) == level
+
+
+def test_threshold_uses_the_best_passage_not_the_first():
+    # In hybrid/rerank modes the closest passage may not come first.
+    ps = [passage(1, score=config.MIN_RETRIEVAL_SCORE - 0.2), passage(2, score=config.MIN_RETRIEVAL_SCORE + 0.1)]
+    a = answer_question("q", retrieve_fn=fake_retrieve(ps), generate_fn=fake_generate("Yes [2]."))
+    assert not a.refused

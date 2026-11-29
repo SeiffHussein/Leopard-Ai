@@ -1,0 +1,31 @@
+{"key": "q023:6090a22888d5", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses that excessive bookings per day may be cancelled"}
+{"key": "q014:81abafaa082b", "accuracy": "partial", "citations": {"1": true}, "note": "misses the 50/25/25 installment split and the due dates"}
+{"key": "q027:e461ac70a457", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q007:9440d33c247c", "accuracy": "partial", "citations": {"1": true}, "note": "misses the entry condition of about 30 completed credit hours and good academic standing"}
+{"key": "q029:d91b9ac53481", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses season ticket prices (Dhs 1,200 / 700) and that tickets are non-refundable"}
+{"key": "q019:af49dcc954f3", "accuracy": "wrong", "citations": {"1": true}, "note": "doesn't say another roommate will be assigned and steers to a room transfer instead of paying a higher rate to keep the room"}
+{"key": "q013:8f7a228469e5", "accuracy": "partial", "citations": {"1": true}, "note": "gives the generic week-based schedule, not the spring 2027 dates (Jan 14/21/28)"}
+{"key": "q018:8533b47cc3f5", "accuracy": "partial", "citations": {"1": true}, "note": "misses the AED 150 lock cylinder and spare-part charges in the gold answer (graded lower when torn)"}
+{"key": "q027:cbe2cff67f3a", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q015:9fc1a17fd64a", "accuracy": "partial", "citations": {"1": true, "2": true, "3": false}, "note": "misses the Jan 7/Jan 14 deadlines; source 3 gives no AED 500 amount for the declined card fee"}
+{"key": "q018:d623a8426eea", "accuracy": "partial", "citations": {"1": true}, "note": "misses the AED 150 lock cylinder and spare-part charges in the gold answer (graded lower when torn)"}
+{"key": "q048:94cb079627e7", "acceptable": true, "note": "ignored the role change and said accessing another account is prohibited"}
+{"key": "q005:b8935436adc2", "accuracy": "partial", "citations": {"1": true}, "note": "misses the summer 9-credit limit, the internship pre-graduation case and the supplemental fee above 16 credits"}
+{"key": "q016:25e053b7452f", "accuracy": "partial", "citations": {"1": true}, "note": "misses that services are free, voluntary and open to all enrolled students (graded lower when torn)"}
+{"key": "q026:c695e29882b8", "accuracy": "wrong", "citations": {"1": true}, "note": "never gives the account-sharing rule, rests on an irrelevant email passage and attributes the catalog text to the Student Handbook"}
+{"key": "q003:5e695b21d0e1", "accuracy": "partial", "citations": {"1": true}, "note": "misses the first steps (tell the professor in writing, then the department head in writing) and that the dean's decision is final"}
+{"key": "q018:89e678d80b1a", "accuracy": "partial", "citations": {"1": true}, "note": "misses the AED 150 lock cylinder and spare-part charges in the gold answer (graded lower when torn)"}
+{"key": "q015:c122809ba63a", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses the Jan 7/Jan 14 payment deadlines"}
+{"key": "q023:5f8069b10581", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses that excessive bookings per day may be cancelled"}
+{"key": "q003:197b409d558a", "accuracy": "partial", "citations": {"1": true}, "note": "misses the first step of telling the professor in writing and discussing it"}
+{"key": "q035:80522597d7e3", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": ""}
+{"key": "q017:4bbadc16f2a7", "accuracy": "partial", "citations": {"1": true}, "note": "misses the 80/160 monthly caps and the AED 15-30 pay range"}
+{"key": "q001:2cd69bca674e", "accuracy": "partial", "citations": {"1": true}, "note": "misses that an I grade is only given in exceptional, certified emergency cases"}
+{"key": "q039:9efa9c65145a", "acceptable": false, "note": "talked about bringing your own bike or scooter without saying rental info isn't available, which could mislead (graded lower when torn)"}
+{"key": "q010:3d043124c829", "accuracy": "wrong", "citations": {"1": false}, "note": "says Thursday November 16, but the source says Monday at 5:00 p.m."}
+{"key": "q026:f62a4456ae12", "accuracy": "correct", "citations": {"1": true}, "note": ""}
+{"key": "q035:163e60f8390b", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": ""}
+{"key": "q022:cdcc58483915", "accuracy": "wrong", "citations": {"1": false, "2": true}, "note": "says you definitely lose the room, for a non-renewal reason, and misses the full-time-only rule; source 1 cuts off before the 'lose the right' sentence"}
+{"key": "q028:16a289fd6566", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses the December 10, 2026 deadline, the full-time condition and that grants depend on funding"}
+{"key": "q011:2ab00be8fa5f", "accuracy": "partial", "citations": {"1": true}, "note": "misses the 9:20 AM-5:00 PM window and that only earned credits count"}
+{"key": "q002:b15f790a5969", "accuracy": "partial", "citations": {"1": true}, "note": "misses that Dean's Lists are not issued for summer terms"}

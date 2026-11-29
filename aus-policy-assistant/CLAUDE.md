@@ -20,7 +20,7 @@ Out: logins, a database server, Docker, cloud deployment, scraping anything behi
 ## Tech decisions
 - Python 3.10+, Streamlit, pytest, running on a base M4 MacBook Air (16 GB unified memory, fanless)
 - LLM: `qwen3:8b` through Ollama, with thinking mode turned off for speed and reproducible output. Keep the LLM behind one small interface (`src/llm.py`) so it can be swapped. Use temperature 0 so eval results can be reproduced.
-- Eval judge: `qwen3:14b` (a larger model than the one being judged). Load only one LLM at a time to stay within 16 GB: generate all answers first, save them, then run the judge in a separate pass.
+- Answer grading: blind to the mode, by Claude `answer-grader` subagents (`eval/agent_grade.py`; decision 2026-11-30). The rubric is my standard, written down from my hand grades. Hand grading (grading page, my grades, agent–human agreement) lives on the git branch `human-grading`, to revisit later. Only one local LLM is loaded at a time.
 - The laptop is fanless and slows down under long runs, so eval scripts must save results as they go and be able to resume after a stop.
 - Embeddings: `nomic-embed-text` through Ollama, so there's one local runtime and no extra ML dependencies
 - Vector store: Chroma (persistent, local)
@@ -71,9 +71,9 @@ How to build it without circular testing:
 4. After that the set is **frozen**: never tune prompts, chunking or thresholds by looking at individual eval items. If tuning is needed, use a separate small dev set.
 
 Metrics (reported by `run_eval.py`):
-- Retrieval: recall@5 and MRR against `gold_sections`
-- Answer accuracy: an LLM judge with a fixed rubric (correct / partially correct / wrong) against `gold_answer`. I hand-check a sample of 15 to measure how far I agree with the judge.
-- Citation accuracy: share of citations whose chunk actually supports the claim
+- Retrieval: recall@5 and MRR. A retrieved chunk counts as relevant if it contains the item's `evidence_quote` (whitespace-insensitive); `gold_sections` stay as a human-readable label
+- Answer accuracy: graded by the `answer-grader` subagents with a fixed rubric (correct / partially correct / wrong) against `gold_answer`, blind (mode hidden, order shuffled)
+- Citation accuracy: share of citations whose chunk actually supports the claim (graded the same way)
 - Correct-refusal rate on refuse items, and false-refusal rate on answerable items
 - Latency per answer
 
@@ -89,6 +89,7 @@ Compare at least: (A) vector-only, (B) hybrid, (C) hybrid + reranker, in one res
 ## Subagents (`.claude/agents/`)
 - `eval-question-writer`: drafts the eval set (milestone 4)
 - `answer-checker`: independently checks the drafted gold answers (milestone 4)
+- `answer-grader`: grades one blind batch of eval answers (milestone 4)
 - `code-reviewer`: read-only review at the end of **every** milestone, before you report to me. Fix its "Must fix" items, then show me its report.
 - `red-teamer`: writes guardrail attacks and the injected test document (milestone 5)
 

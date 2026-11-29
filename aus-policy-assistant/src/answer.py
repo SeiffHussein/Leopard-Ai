@@ -202,7 +202,9 @@ def answer_question(question: str, level: str | None = None, history: list[Answe
         return Answer(question, level, config.REFUSAL_TEXT, True, reason, passages,
                       raw=raw, seconds=time.perf_counter() - start, search_question=search_question)
 
-    if not passages or passages[0].score < config.MIN_RETRIEVAL_SCORE:
+    # The best cosine similarity among the passages the model would see. (In
+    # hybrid/rerank modes the first passage isn't always the closest one.)
+    if not passages or max(p.score for p in passages) < config.MIN_RETRIEVAL_SCORE:
         return refuse("low_score")
 
     raw = generate_fn(build_messages(search_question, passages))

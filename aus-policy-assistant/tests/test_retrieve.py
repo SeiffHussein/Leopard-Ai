@@ -78,3 +78,80 @@ def test_passage_fields(collection):
     assert p.text.startswith("Rules for")          # title/section header lines removed
     assert p.section == "Probation" and p.url.startswith("https://example.edu/")
     assert p.score == pytest.approx(1.0)           # identical vectors: cosine similarity 1
+
+
+# ---------------------------------------------------------------- hybrid + rerank (milestone 4)
+
+from src.retrieve import KeywordIndex, rerank, rrf_merge, tokenize  # noqa: E402
+
+
+def chunk(doc_id: str, n: int, body: str) -> Chunk:
+    c = make_chunk(doc_id)
+    c.id = f"{doc_id}#sec#{n}"
+    c.text = f"Title {doc_id}\nSection\n\n{body}"
+    return c
+
+
+@pytest.fixture
+def mixed_collection(tmp_path):
+    """Three chunks. The query vector [1, 0] is closest to "close"; only "pass"
+    contains the keyword "pass/fail"; "grad" is a graduate chunk."""
+    chunks = [chunk("ug-catalog", 0, "Students may add or drop courses in week one."),
+              chunk("ug-catalog", 1, "One free elective may be taken on a pass/fail basis."),
+              chunk("gr-catalog", 2, "Graduate courses cannot be taken pass/fail.")]
+    vectors = {"ug-catalog#sec#0": [1.0, 0.0], "ug-catalog#sec#1": [0.0, 1.0], "gr-catalog#sec#2": [0.6, 0.8]}
+    build_index(chunks, tmp_path, embed_fn=lambda texts: [vectors[c.id] for c in chunks])
+    return get_client(tmp_path).get_collection(config.COLLECTION_NAME, embedding_function=None)
+
+
+def query_embed(texts, prefix):
+    return [[1.0, 0.0] for _ in texts]
+
+
+def test_tokenize():
+    assert tokenize("MTH 113 (3-0-3) Pass/Fail") == ["mth", "113", "3", "0", "3", "pass", "fail"]
+
+
+def test_rrf_merge_rewards_passages_both_lists_rank_high():
+    assert rrf_merge([["a", "b", "c"], ["b", "c", "a"]], k=60)[0] == "b"   # 1/62+1/61 beats 1/61+1/63
+    assert set(rrf_merge([["a"], ["z"]])) == {"a", "z"}                   # either list alone is enough
+
+
+def test_keyword_index_finds_exact_terms_within_the_level(mixed_collection):
+    index = KeywordIndex(mixed_collection)
+    hits = [h[0] for h in index.search("pass/fail elective", "undergraduate", 5)]
+    assert hits == ["ug-catalog#sec#1"]                        # graduate chunk left out
+    assert index.search("zebra", "undergraduate", 5) == []     # no shared word: no hit
+
+
+def test_vector_mode_misses_what_hybrid_finds(mixed_collection):
+    kw = KeywordIndex(mixed_collection)
+    args = dict(collection=mixed_collection, embed_fn=query_embed, keyword_index=kw)
+    vector = retrieve("pass/fail elective", "undergraduate", k=1, mode="vector", **args)
+    hybrid = retrieve("pass/fail elective", "undergraduate", k=2, mode="hybrid", **args)
+    assert vector[0].id == "ug-catalog#sec#0"                  # closest vector, wrong topic
+    assert "ug-catalog#sec#1" in [p.id for p in hybrid]        # BM25 brings in the right chunk
+    bm25_only = [p for p in hybrid if p.id == "ug-catalog#sec#1"][0]
+    assert bm25_only.score == pytest.approx(0.0)               # its real cosine similarity, [1,0]·[0,1]
+
+
+class FakeReranker:
+    """Scores a passage by how many times it says "pass"."""
+    def predict(self, pairs):
+        return [text.count("pass") for _, text in pairs]
+
+
+def test_rerank_orders_by_cross_encoder_score(mixed_collection):
+    kw = KeywordIndex(mixed_collection)
+    out = retrieve("pass/fail elective", "undergraduate", k=2, mode="rerank", collection=mixed_collection,
+                   embed_fn=query_embed, keyword_index=kw, reranker=FakeReranker())
+    assert out[0].id == "ug-catalog#sec#1"
+
+
+def test_rerank_of_nothing_is_nothing():
+    assert rerank("q", [], FakeReranker()) == []
+
+
+def test_unknown_mode_rejected(mixed_collection):
+    with pytest.raises(ValueError):
+        retrieve("q", "undergraduate", mode="bm25", collection=mixed_collection, embed_fn=query_embed)

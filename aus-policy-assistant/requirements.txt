@@ -5,6 +5,8 @@ chromadb==1.5.9        # local persistent vector store
 ollama==0.6.3          # client for the local Ollama server (LLM + embeddings)
 requests==2.34.2       # used only by scripts/fetch_sources.py
 streamlit==1.67.0      # web UI (app.py)
+rank_bm25==0.2.2       # BM25 keyword search (hybrid retrieval)
+sentence-transformers==6.3.0  # cross-encoder reranker (installs PyTorch)
 
 # Dev
 pytest==9.2.0

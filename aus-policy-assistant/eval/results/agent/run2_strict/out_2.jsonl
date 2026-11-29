@@ -1,0 +1,34 @@
+{"key": "q023:6090a22888d5", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "gives duration and weekly limit; cancellation of excessive bookings is a side detail"}
+{"key": "q014:81abafaa082b", "accuracy": "partial", "citations": {"1": true}, "note": "says yes and how to enroll but omits the 50/25/25 schedule and due dates"}
+{"key": "q027:e461ac70a457", "accuracy": "correct", "citations": {"1": true}, "note": "has address and five-working-day limit"}
+{"key": "q004:e53c2c48b145", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "misses the medical-reasons exception after week 13 and the summer-term deadline"}
+{"key": "q020:542084fdbb35", "accuracy": "correct", "citations": {"1": true}, "note": "answers what green cords recognize"}
+{"key": "q016:fa0cc7cb32c2", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "confidential without written consent"}
+{"key": "q022:d0def399b616", "accuracy": "wrong", "citations": {"1": false}, "note": "misses the full-time-only rule and implies renewing keeps the room; cited text does not say you lose the right to stay"}
+{"key": "q033:af3e02b919c4", "accuracy": "correct", "citations": {"1": true}, "note": "January 18, 5:00 p.m."}
+{"key": "q027:cbe2cff67f3a", "accuracy": "correct", "citations": {"1": true}, "note": "correct with extra supported details"}
+{"key": "q004:0b611d45eb7d", "accuracy": "partial", "citations": {"1": true}, "note": "misses the medical-reasons exception after week 13 and the summer-term deadline"}
+{"key": "q033:38e62d6860a1", "accuracy": "correct", "citations": {"1": true}, "note": "Monday January 18, 5:00 p.m."}
+{"key": "q017:7ed30669942d", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "weekly limits for term and breaks given"}
+{"key": "q017:40caa6303885", "accuracy": "correct", "citations": {"1": true}, "note": "weekly limits for term and breaks given"}
+{"key": "q005:b8935436adc2", "accuracy": "partial", "citations": {"1": true}, "note": "omits the supplemental fee for credits above 16"}
+{"key": "q016:25e053b7452f", "accuracy": "correct", "citations": {"1": true}, "note": "confidential without written consent"}
+{"key": "q016:4a419be5b5ab", "accuracy": "wrong", "citations": {"1": true, "2": true}, "note": "wrongly implies the counseling center may inform parents after policy violations; torn with partial, chose lower"}
+{"key": "q022:d6d748f9f9d3", "accuracy": "partial", "citations": {"1": true, "2": true, "3": false}, "note": "gives full-time-only rule but overstates certain loss; source 3 does not say cancellation occurs on dropping to part-time"}
+{"key": "q014:9e8c093e5469", "accuracy": "partial", "citations": {"1": true, "2": true}, "note": "says yes and how to enroll but omits the 50/25/25 schedule and due dates"}
+{"key": "q027:a4de2896dc70", "accuracy": "correct", "citations": {"1": true}, "note": "correct with extra supported details"}
+{"key": "q023:5f8069b10581", "accuracy": "correct", "citations": {"1": true, "2": true}, "note": "gives duration and weekly limit; cancellation of excessive bookings is a side detail"}
+{"key": "q008:79d687a380da", "accuracy": "partial", "citations": {"1": true}, "note": "omits internship coordinator approval; torn with correct, chose lower"}
+{"key": "q004:80b5db7b04eb", "accuracy": "wrong", "citations": {"1": false, "2": false}, "note": "says W is given after week 13 (it is before) and claims leave courses won't show on transcript, unsupported"}
+{"key": "q017:4bbadc16f2a7", "accuracy": "correct", "citations": {"1": true}, "note": "weekly limits for term and breaks given"}
+{"key": "q008:22e7d33d7d63", "accuracy": "partial", "citations": {"1": true}, "note": "omits that a college may require more credits and coordinator approval"}
+{"key": "q023:247094258af2", "accuracy": "correct", "citations": {"1": true}, "note": "gives duration and weekly limit; cancellation of excessive bookings is a side detail"}
+{"key": "q033:d50aa14c09c3", "accuracy": "wrong", "citations": {"1": false}, "note": "gives February 25 instead of January 18"}
+{"key": "q011:522f70b76774", "accuracy": "correct", "citations": {"1": true}, "note": "Wednesday November 11"}
+{"key": "q011:11ab919fbf7a", "accuracy": "correct", "citations": {"1": true}, "note": "Wednesday November 11"}
+{"key": "q022:cdcc58483915", "accuracy": "wrong", "citations": {"1": false, "2": false}, "note": "misses the full-time-only rule and rests on renewal reasoning; cited texts do not support the loss-of-right and cleaning-charge claims"}
+{"key": "q031:a704680dc824", "accuracy": "correct", "citations": {"1": true}, "note": "five years"}
+{"key": "q005:295cf87fc143", "accuracy": "partial", "citations": {"1": true}, "note": "omits the supplemental fee for credits above 16"}
+{"key": "q005:ca8f07d44a22", "accuracy": "partial", "citations": {"1": true}, "note": "omits the supplemental fee for credits above 16"}
+{"key": "q011:2ab00be8fa5f", "accuracy": "correct", "citations": {"1": true}, "note": "Wednesday November 11"}
+{"key": "q014:a8847ac018aa", "accuracy": "partial", "citations": {"1": true}, "note": "says yes and how to enroll but omits the 50/25/25 schedule and due dates"}
