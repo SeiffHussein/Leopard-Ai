@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets
+.env
+
+# Generated index (rebuilt by `python -m src.ingest`)
+aus-policy-assistant/chroma/
