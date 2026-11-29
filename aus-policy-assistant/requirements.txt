@@ -1,0 +1,9 @@
+# Runtime
+pypdf==7.2.0           # PDF text extraction
+beautifulsoup4==4.15.0 # HTML parsing (keeps h1-h4 headings)
+chromadb==1.5.9        # local persistent vector store
+ollama==0.6.3          # client for the local Ollama server (LLM + embeddings)
+requests==2.34.2       # used only by scripts/fetch_sources.py
+
+# Dev
+pytest==9.2.0

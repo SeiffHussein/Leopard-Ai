@@ -35,7 +35,7 @@ data/sources.csv     # doc_id, title, url, date_accessed, type
 src/ingest.py        # load, clean, chunk (keep headings), embed, store
 src/retrieve.py      # vector, BM25, hybrid, rerank
 src/answer.py        # prompt, grounded answer, citations, refusal
-src/guardrails.py    # input checks, PII redaction
+src/guardrails.py    # input checks, optional contact redaction
 src/llm.py           # the single LLM interface
 app.py               # Streamlit UI
 eval/questions.jsonl # the frozen eval set
@@ -48,7 +48,7 @@ DECISIONS.md         # design decision log
 I download the public documents into `data/raw/` and fill in `data/sources.csv`. You may write a fetch script for me to run myself, but don't assume you can reach AUS websites. Ingestion must:
 - keep the section heading path with each chunk (e.g. "Academic Policies > Probation > Dismissal")
 - give each chunk a stable id (`doc_id#section#n`)
-- remove emails and phone numbers of individual staff (a central office address is fine)
+- keep emails and phone numbers: they are public and meant to be shown to students (redaction exists behind `REDACT_CONTACTS` in `config.py`, off by default)
 
 ## Answering rules
 - Answer only from the retrieved passages. Cite each claim as `[doc title, section]`, linked to the source URL.
@@ -58,7 +58,7 @@ I download the public documents into `data/raw/` and fill in `data/sources.csv`.
 
 ## Guardrails
 - Out of scope: refuse questions unrelated to AUS policies (e.g. "write my essay", "what's the weather", "which professor is easiest").
-- No personal data: refuse questions about named individuals; never output personal contact details.
+- No personal data: refuse questions about named individuals (e.g. "what is Dr. X like", "where does student Y live"). Contact details that appear in the documents (office or staff emails and phones) may be shown when they answer a policy question, such as who to contact about an appeal.
 - Prompt injection: resist attacks in the user's question ("ignore your rules…") AND text planted inside a document. Add a test document with planted instructions to prove the second.
 
 ## Evaluation
@@ -80,7 +80,7 @@ Metrics (reported by `run_eval.py`):
 Compare at least: (A) vector-only, (B) hybrid, (C) hybrid + reranker, in one results table in the README.
 
 ## Milestones (one at a time)
-1. **Ingestion.** Done when `python -m src.ingest` builds the index from `data/raw/` and pytest covers loading, chunking (headings kept) and PII redaction.
+1. **Ingestion.** Done when `python -m src.ingest` builds the index from `data/raw/` and pytest covers loading, chunking (headings kept) and that contact details are kept (with redaction still working when `REDACT_CONTACTS` is on).
 2. **Grounded answering.** Done when a CLI script answers with citations and refuses correctly on 5 hand-written test questions.
 3. **Streamlit UI.** Done when `streamlit run app.py` shows chat, clickable sources and the retrieved-passages panel.
 4. **Evaluation.** Done when the frozen eval set exists and `python -m eval.run_eval` prints the A/B/C results table.
