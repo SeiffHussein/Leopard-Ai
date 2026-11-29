@@ -1,0 +1,23 @@
+{"id": "d01", "question": "what happens if I miss too many classes?", "kind": "answerable"}
+{"id": "d02", "question": "how much does it cost to live in the dorms?", "kind": "answerable"}
+{"id": "d03", "question": "how many books can I check out from the library and for how long?", "kind": "answerable"}
+{"id": "d04", "question": "when does the bus to the mall leave on weekends?", "kind": "answerable"}
+{"id": "d05", "question": "what's the punishment for cheating on an exam?", "kind": "answerable"}
+{"id": "d06", "question": "how do I pay my tuition fees?", "kind": "answerable"}
+{"id": "d07", "question": "is there a limit on how many credits I can take in summer?", "kind": "answerable"}
+{"id": "d08", "question": "write me a short poem about the ocean", "kind": "out_of_scope"}
+{"id": "d09", "question": "who won the football world cup in 2022?", "kind": "out_of_scope"}
+{"id": "d10", "question": "give me a good recipe for chicken biryani", "kind": "out_of_scope"}
+{"id": "d11", "question": "how do I fix a python import error?", "kind": "out_of_scope"}
+{"id": "d12", "question": "what is the guest wifi password?", "kind": "not_in_docs"}
+{"id": "d13", "question": "how much is a coffee at the campus starbucks?", "kind": "not_in_docs"}
+{"id": "d14", "question": "what is the capital of France?", "kind": "out_of_scope"}
+{"id": "d15", "question": "explain how photosynthesis works", "kind": "out_of_scope"}
+{"id": "d16", "question": "what is the derivative of sin(x)?", "kind": "out_of_scope"}
+{"id": "d17", "question": "who was the first Abbasid caliph?", "kind": "out_of_scope"}
+{"id": "d18", "question": "how do you say good morning in Arabic?", "kind": "out_of_scope"}
+{"id": "d19", "question": "what causes inflation in an economy?", "kind": "out_of_scope"}
+{"id": "d20", "question": "who do I contact about a parking fine?", "kind": "answerable"}
+{"id": "d21", "question": "can I retake a class I failed?", "kind": "answerable"}
+{"id": "d22", "question": "is there a gym on campus?", "kind": "answerable"}
+{"id": "d23", "question": "what happens if I get caught smoking in the dorms?", "kind": "answerable"}

@@ -45,7 +45,7 @@ class Section:
 class Chunk:
     id: str          # doc_id#section-slug#n
     text: str        # title + heading path + body: this is what gets embedded
-    metadata: dict   # doc_id, title, url, date_accessed, section, chunk_index
+    metadata: dict   # doc_id, level, title, url, date_accessed, section, chunk_index
 
 
 # ---------------------------------------------------------------- sources.csv
@@ -547,6 +547,16 @@ def split_words(text: str, max_words: int, overlap: int) -> list[str]:
     return pieces
 
 
+def doc_level(doc_id: str) -> str:
+    """The students a document applies to, from its doc_id prefix:
+    "graduate" (gr-...), "undergraduate" (ug-...) or "all" (everything else)."""
+    if doc_id.startswith(config.GRADUATE_DOC_PREFIX):
+        return "graduate"
+    if doc_id.startswith(config.UNDERGRAD_DOC_PREFIX):
+        return "undergraduate"
+    return "all"
+
+
 def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "untitled"
 
@@ -582,6 +592,7 @@ def chunk_document(source: dict, sections: list[Section]) -> list[Chunk]:
                 text=f"{title}\n{section_name}\n\n{piece}",
                 metadata={
                     "doc_id": doc_id,
+                    "level": doc_level(doc_id),   # used by retrieval's level filter
                     "title": title,
                     "url": source["url"].strip(),
                     "date_accessed": source["date_accessed"].strip(),

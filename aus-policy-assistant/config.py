@@ -19,6 +19,27 @@ JUDGE_MODEL = "qwen3:14b"  # used from milestone 4
 
 EMBED_BATCH_SIZE = 32      # texts per Ollama embed call
 
+# --- LLM generation (src/llm.py) ---
+LLM_TEMPERATURE = 0        # deterministic: eval results can be reproduced
+LLM_SEED = 42              # fixed seed, for the same reason
+LLM_NUM_CTX = 8192         # context window in tokens: 5 passages of <=400 words fit easily
+LLM_MAX_TOKENS = 600       # cap on answer length
+
+# --- Retrieval (src/retrieve.py) ---
+TOP_K = 5                  # passages given to the LLM
+# Refuse without calling the LLM when the best passage scores below this
+# (cosine similarity, 0-1). Provisional value from eval/dev_questions.jsonl;
+# see DECISIONS.md. Never tuned on the frozen eval set.
+MIN_RETRIEVAL_SCORE = 0.62
+# Student level of a document, from its doc_id prefix. Documents with neither
+# prefix (handbook, residential halls, IT, buses) apply to everyone.
+GRADUATE_DOC_PREFIX = "gr-"
+UNDERGRAD_DOC_PREFIX = "ug-"
+DEFAULT_LEVEL = "undergraduate"
+
+# --- Answering (src/answer.py) ---
+REFUSAL_TEXT = "I don't know based on the AUS documents I have."
+
 # --- Chunking (measured in words) ---
 CHUNK_MAX_WORDS = 400      # chunks never cross a section boundary
 CHUNK_OVERLAP_WORDS = 50   # overlap between consecutive chunks of the same section
