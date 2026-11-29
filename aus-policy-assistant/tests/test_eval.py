@@ -143,6 +143,18 @@ def test_generation_saves_each_answer_and_resumes(eval_dir):
     assert len(calls) == 4
 
 
+def test_cut_off_last_line_is_skipped_so_generation_resumes(eval_dir):
+    items, calls = eval_dir
+    run_eval.generate_answers(items, ["vector"])
+    path = run_eval.answers_path("vector")
+    path.write_text(path.read_text() + '{"id": "q00')                 # killed mid-write
+    assert [r["id"] for r in run_eval.load_jsonl(path)] == ["q001", "q002"]
+    broken_middle = path.read_text().replace('"q001"', '"q001', 1)   # damage before the last line
+    path.write_text(broken_middle)
+    with pytest.raises(json.JSONDecodeError):
+        run_eval.load_jsonl(path)
+
+
 # ---------------------------------------------------------------- grading by agent
 
 def test_agent_batches_are_blind_and_grades_are_checked(eval_dir, monkeypatch):
@@ -166,6 +178,9 @@ def test_agent_batches_are_blind_and_grades_are_checked(eval_dir, monkeypatch):
     agent_grade.import_grades()
     saved = run_eval.load_grades(run_eval.AGENT_GRADES)
     assert list(saved) == [ans["key"]] and saved[ans["key"]]["grader"] == "agent"
+
+    agent_grade.export(2)                                            # a new export removes old grades
+    assert not list(agent_grade.AGENT_DIR.glob("out_*.jsonl"))
 
 
 def test_all_versions_of_a_question_go_to_one_grader(eval_dir, monkeypatch):

@@ -15,7 +15,7 @@ Hand grading (a grading page, Seif's grades, agent-vs-human agreement) is on
 the git branch human-grading, to revisit later.
 
 Step 3, report: automatic metrics (recall@5, MRR, refusals, latency) plus
-the hand grades (answer and citation accuracy) in one table per mode.
+the agent grades (answer and citation accuracy) in one table per mode.
 """
 
 from __future__ import annotations
@@ -93,9 +93,20 @@ def answers_path(mode: str) -> Path:
 
 
 def load_jsonl(path: Path) -> list[dict]:
+    """One JSON object per line. A cut-off last line (the run was killed while
+    writing it) is skipped with a warning, so generation can resume."""
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = []
+    for n, line in enumerate(lines, start=1):
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            if n < len(lines):
+                raise                       # a broken line in the middle is real damage: stop
+            print(f"WARN {path.name}: skipped a cut-off last line (it will be regenerated)")
+    return rows
 
 
 def record(item: dict, mode: str, a: Answer) -> dict:
@@ -125,8 +136,8 @@ def warm_up(modes: list[str]) -> None:
 
 def generate_answers(items: list[dict], modes: list[str]) -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    todo = {m: [i for i in items if i["id"] not in {r["id"] for r in load_jsonl(answers_path(m))}]
-            for m in modes}
+    done = {m: {r["id"] for r in load_jsonl(answers_path(m))} for m in modes}
+    todo = {m: [i for i in items if i["id"] not in done[m]] for m in modes}
     total = sum(len(t) for t in todo.values())
     if total == 0:
         return
@@ -146,7 +157,7 @@ def generate_answers(items: list[dict], modes: list[str]) -> None:
                       f"{'refused ' + a.refusal_reason if a.refused else 'answered'}  (~{eta:.0f} min left)")
 
 
-# ---------------------------------------------------------------- step 2: what needs a hand grade
+# ---------------------------------------------------------------- step 2: what needs a grade
 
 def grade_key(r: dict) -> str:
     """Two modes that give the same answer from the same cited passages are
@@ -189,7 +200,7 @@ def pct(part: float, whole: int) -> str:
 
 
 def summarize(items: list[dict], results: list[dict], grades: dict[str, dict]) -> dict:
-    """All metrics for one mode. Hand-graded metrics only count graded answers."""
+    """All metrics for one mode. Graded metrics only count graded answers."""
     by_id = {i["id"]: i for i in items}
     answerable = [r for r in results if r["category"] == "answerable"]
     refuse = [r for r in results if r["category"] in REFUSE_CATEGORIES]
@@ -218,7 +229,7 @@ def summarize(items: list[dict], results: list[dict], grades: dict[str, dict]) -
     }
 
 
-COLUMNS = [("Mode", None), ("Recall@5", "recall@5"), ("MRR", "mrr"), ("Correct", "correct"),
+COLUMNS = [("Mode", None), ("Recall@5", "recall@5"), ("MRR@5", "mrr"), ("Correct", "correct"),
            ("Partial", "partial"), ("Wrong", "wrong"), ("False refusals", "false_refusals"),
            ("Citation acc.", "citation_acc"), ("Correct refusals", "correct_refusals"),
            ("Latency median / p90", "latency")]
@@ -244,6 +255,7 @@ def grading_note(grades: dict[str, dict]) -> str:
     return ("Recall@5/MRR: a passage counts if it contains the evidence quote. Correct/Partial/Wrong, "
             "citation accuracy and acceptable non-refusals: graded blind (mode hidden, order shuffled) "
             f"against the gold answers by Claude answer-grader subagents ({len(grades)} distinct answers). "
+            "MRR@5: a relevant passage below rank 5 counts as 0. "
             "Latency excludes low-score refusals.")
 
 

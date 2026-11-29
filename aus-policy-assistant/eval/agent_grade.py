@@ -4,7 +4,7 @@
     (each agent reads eval/results/agent/batch_<n>.jsonl, writes out_<n>.jsonl)
     python -m eval.agent_grade import       # check the agents' grades, save agent_grades.jsonl
 
-The batches are blind in the same way as eval/grade.py: no retrieval mode,
+The batches are blind: no retrieval mode,
 a fixed shuffled order, and an answer two modes produced identically appears
 once. All versions of a question are in the same batch, so one grader judges
 them by the same standard. Each entry holds only what a grader needs: the question, the gold answer
@@ -44,8 +44,8 @@ def export(n_batches: int) -> None:
     if not queue:
         sys.exit("No answers yet: run python -m eval.run_eval first.")
     AGENT_DIR.mkdir(parents=True, exist_ok=True)
-    for old in AGENT_DIR.glob("batch_*.jsonl"):
-        old.unlink()
+    for old in [*AGENT_DIR.glob("batch_*.jsonl"), *AGENT_DIR.glob("out_*.jsonl")]:
+        old.unlink()                # old grades must never be imported against new batches
     # Every version of one question goes to the same grader, so a question is
     # judged by one standard in all modes (graders differ in strictness: split
     # by answer, a mode could look better just by drawing the lenient grader).
@@ -83,6 +83,8 @@ def import_grades() -> None:
             if why:
                 problems.append(f"{path.name} {g.get('key')}: {why}")
                 continue
+            if g["key"] in out:
+                problems.append(f"{path.name} {g['key']}: graded twice, kept this later grade")
             answerable = entry["category"] == "answerable"
             out[g["key"]] = {"key": g["key"], "id": g["key"].split(":")[0], "grader": "agent",
                              "accuracy": g["accuracy"] if answerable else None,

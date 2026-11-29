@@ -19,7 +19,7 @@ COLLECTION_NAME = "aus_policies"
 # --- Ollama models ---
 EMBED_MODEL = "nomic-embed-text"
 LLM_MODEL = "qwen3:8b"     # used from milestone 2
-# No LLM judge: eval answers are graded by hand (decision 2026-11-29).
+# No local LLM judge: eval answers are graded by Claude answer-grader subagents (eval/agent_grade.py).
 
 EMBED_BATCH_SIZE = 32      # texts per Ollama embed call
 
