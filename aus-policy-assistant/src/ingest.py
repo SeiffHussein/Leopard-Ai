@@ -39,6 +39,7 @@ NO_HEADING = "Start of document"  # section name for text before the first headi
 class Section:
     path: list[str]                                   # e.g. ["Academic Policies", "Probation"]
     lines: list[str] = field(default_factory=list)    # body text lines, not yet cleaned
+    page: int | None = None   # PDF page (1-based) where the body starts; None for HTML
 
 
 @dataclass
@@ -73,8 +74,8 @@ def read_sources(csv_path: Path) -> dict[str, dict]:
 
 # ---------------------------------------------------------------- headings
 
-def group_into_sections(lines: list[tuple[float | None, str | None]]) -> list[Section]:
-    """Group (heading_level, text) lines into sections.
+def group_into_sections(lines: list[tuple[float | None, str | None, int | None]]) -> list[Section]:
+    """Group (heading_level, text, page) lines into sections.
 
     A line with a level (1 = top) starts a new section. Its heading path is the
     stack of open headings: a level-2 heading closes any open level-2, 3 and 4
@@ -82,13 +83,17 @@ def group_into_sections(lines: list[tuple[float | None, str | None]]) -> list[Se
     None are body text of the current section. A heading that repeats its
     parent's text ("Campus Life > Campus Life") appears once in the path.
     A heading with text None is a boundary: it closes every open heading.
+    A section's page is the page of its first body line (page is None for
+    HTML and for headings that come from running headers).
     """
     sections: list[Section] = []
     stack: list[tuple[float, str]] = []
     current = Section(path=[])
-    for level, text in lines:
+    for level, text, page in lines:
         if level is None:
             current.lines.append(text)
+            if current.page is None:
+                current.page = page
             continue
         if current.lines:
             sections.append(current)
@@ -143,9 +148,9 @@ def load_html(path: Path) -> list[Section]:
             continue
         if line.startswith(HEADING_MARK):
             level, title = line[len(HEADING_MARK):].split(" ", 1)
-            lines.append((int(level), title))
+            lines.append((int(level), title, None))
         else:
-            lines.append((None, line))
+            lines.append((None, line, None))
     return group_into_sections(lines)
 
 
@@ -473,13 +478,13 @@ def pdf_lines_to_sections(pages: list[list[PdfLine]]) -> list[Section]:
         # so they sit above every font-size level (which start at 1).
         if chapters[p] and chapters[p] != chapter:
             chapter = chapters[p]
-            lines.extend((k / 100, part) for k, part in enumerate(chapter))
+            lines.extend((k / 100, part, None) for k, part in enumerate(chapter))
         # A page with text but no running header (front matter) is outside any
         # chapter: close it, so it isn't filed under the previous chapter.
         # Image-only chapter openers have no text and keep the chapter open.
         elif not chapters[p] and chapter and page:
             chapter = ()
-            lines.append((0, None))
+            lines.append((0, None, None))
         for l in page:
             if PAGE_NUMBER_RE.match(l.text):
                 continue
@@ -497,9 +502,9 @@ def pdf_lines_to_sections(pages: list[list[PdfLine]]) -> list[Section]:
             if (level is not None and prev_was_heading
                     and (lines[-1][0] == level or l.text.startswith("("))
                     and len(joined.split()) <= MAX_HEADING_WORDS):
-                lines[-1] = (lines[-1][0], joined)
+                lines[-1] = (lines[-1][0], joined, lines[-1][2])
             else:
-                lines.append((level, l.text))
+                lines.append((level, l.text, p + 1))     # pages are 1-based in links
             prev_was_heading = level is not None
     sections = group_into_sections(lines)
     # The table of contents only repeats headings; it would compete with the
@@ -598,6 +603,8 @@ def chunk_document(source: dict, sections: list[Section]) -> list[Chunk]:
                     "date_accessed": source["date_accessed"].strip(),
                     "section": section_name,
                     "chunk_index": n,  # the n in the id: counts chunks per heading path
+                    # PDF page where the section starts (Chroma metadata can't be None)
+                    **({"page": section.page} if section.page else {}),
                 },
             ))
     return chunks
@@ -657,6 +664,18 @@ def build_index(chunks: list[Chunk], chroma_dir: Path, embed_fn=embed_texts) -> 
 
 # ---------------------------------------------------------------- main
 
+# An academic year: "2024–2025", "2024-25", "2026 – 2027".
+ACADEMIC_YEAR_RE = re.compile(r"\b(20\d\d)\s*[–-]\s*(?:20)?\d\d\b")
+
+
+def latest_academic_year(sections: list[Section]) -> int | None:
+    """The most recent academic year a document mentions (its start year),
+    or None if it mentions none. Used to spot outdated editions."""
+    years = [int(m.group(1)) for s in sections
+             for text in s.path + s.lines for m in ACADEMIC_YEAR_RE.finditer(text)]
+    return max(years) if years else None
+
+
 def collect_chunks(raw_dir: Path, sources: dict[str, dict]) -> list[Chunk]:
     """Load and chunk every listed document in raw_dir, printing a line per file."""
     files = sorted(p for p in raw_dir.iterdir() if p.suffix.lower() in SUPPORTED_SUFFIXES)
@@ -677,6 +696,10 @@ def collect_chunks(raw_dir: Path, sources: dict[str, dict]) -> list[Chunk]:
             print(f"  WARN {path.name}: no text found (a scanned PDF needs OCR)")
         else:
             print(f"  {path.name}: {len(sections)} sections, {len(chunks)} chunks")
+        year = latest_academic_year(sections)
+        if year is not None and year < config.CURRENT_ACADEMIC_YEAR:
+            print(f"  WARN {path.name}: newest academic year mentioned is {year}–{year + 1}; "
+                  f"is this an outdated edition?")
         all_chunks.extend(chunks)
     for doc_id in sorted(set(sources) - used):
         print(f"  WARN '{doc_id}' is in sources.csv but has no file in {raw_dir}")

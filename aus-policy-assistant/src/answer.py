@@ -22,7 +22,8 @@ from dataclasses import dataclass, field
 
 import config
 from src.llm import generate
-from src.retrieve import Passage, detect_level, retrieve
+from src.retrieve import GRADUATE_RE, Passage, mentioned_level, retrieve
+from src.rewrite import rewrite_question
 
 SYSTEM_PROMPT = f"""You answer questions from students about American University of Sharjah (AUS) policies.
 
@@ -39,6 +40,8 @@ Rules:
 REMINDER = ("Answer the question using only the passages above, with a [number] citation "
             f"after each fact. If they don't answer it, reply: {config.REFUSAL_TEXT}")
 
+UNDERGRAD_WORD_RE = re.compile(r"\bundergrad\w*", re.IGNORECASE)
+
 # A citation: passage numbers in square brackets, optionally doubled and
 # optionally with the word "passage": [1], [2, 3], [2; 3], [1-3], [ 1 ],
 # [Passage 1], [[1]]. Numbers are separated by commas/semicolons; a-b is a range.
@@ -50,7 +53,7 @@ REFUSAL_RE = re.compile(re.escape(config.REFUSAL_TEXT.rstrip(".")).replace("'", 
 
 LEVEL_NOTES = {
     "undergraduate": ("This answer is for undergraduate students. If you are a graduate "
-                      "student, say so and I'll answer from the graduate documents instead."),
+                      'student, type "graduate" to get the graduate rules instead.'),
     "graduate": "This answer is for graduate students, from the graduate documents.",
 }
 
@@ -59,14 +62,15 @@ LEVEL_NOTES = {
 class Answer:
     question: str
     level: str                     # the student level that was searched
-    text: str                      # answer with citations as [title, section](url) links
+    text: str                      # answer with citations as [1], [2]: numbers into `citations`
     refused: bool
     refusal_reason: str | None     # "low_score", "not_in_passages", "no_citations" or None
     passages: list[Passage] = field(default_factory=list)   # everything retrieved
-    citations: list[Passage] = field(default_factory=list)  # the passages actually cited
+    citations: list[Passage] = field(default_factory=list)  # cited passages; [k] is citations[k-1]
     note: str | None = None        # the undergraduate/graduate note, if any
     raw: str = ""                  # the LLM's reply before citations were converted
     seconds: float = 0.0           # time to answer
+    search_question: str = ""      # what was searched: the question, or its standalone rewrite
 
 
 def format_passages(passages: list[Passage]) -> str:
@@ -97,13 +101,15 @@ def build_messages(question: str, passages: list[Passage]) -> list[dict]:
             {"role": "user", "content": user}]
 
 
-def citation_link(p: Passage) -> str:
-    return f"[{p.title}, {p.section}]({p.url})"
-
-
 def render_citations(raw: str, passages: list[Passage]) -> tuple[str, list[Passage]]:
-    """Replace [n] markers with document links. Numbers that don't match a
-    passage are dropped. Returns (text, cited passages in first-cited order)."""
+    """Renumber the model's passage citations as source numbers.
+
+    The model cites passages by their prompt number (1-5). The answer shows
+    sources numbered in the order they are first cited, so "[3] ... [1]"
+    becomes "[1] ... [2]", matching the numbered sources list under the
+    answer. Numbers that don't match a passage are dropped. Returns (text,
+    cited passages; the source numbered k is cited[k - 1]).
+    """
     cited: list[Passage] = []
 
     def numbers(group: str) -> list[int]:
@@ -115,20 +121,39 @@ def render_citations(raw: str, passages: list[Passage]) -> tuple[str, list[Passa
         return out
 
     def replace(m: re.Match) -> str:
-        links = []
+        sources = []
         for number in numbers(m.group(1)):
-            i = number - 1
-            if 0 <= i < len(passages):
-                p = passages[i]
+            if 1 <= number <= len(passages):
+                p = passages[number - 1]
                 if p not in cited:
                     cited.append(p)
-                links.append(citation_link(p))
-        return " ".join(links)
+                k = cited.index(p) + 1
+                if k not in sources:
+                    sources.append(k)
+        return "".join(f"[{k}]" for k in sources)
 
     text = CITATION_RE.sub(replace, raw)
     text = re.sub(r"[ \t]+([.,;:])", r"\1", text)        # " ." left by a dropped number
     text = re.sub(r"(?<=\S)[ \t]{2,}", " ", text)        # keep list indentation
     return text.strip(), cited
+
+
+SOURCE_MARK_RE = re.compile(r"\[(\d+)\]")
+
+
+def link_citations(text: str, cited: list[Passage]) -> str:
+    """For Markdown (the web UI): make each [k] a link to source k, shown
+    as "[k]"."""
+    def replace(m: re.Match) -> str:
+        k = int(m.group(1))
+        return f"[[{k}]]({cited[k - 1].link})" if 1 <= k <= len(cited) else m.group()
+    return SOURCE_MARK_RE.sub(replace, text)
+
+
+def source_line(k: int, p: Passage) -> str:
+    """One entry of the sources list: "[1] Title, Section (p. 61)"."""
+    page = f" (p. {p.page})" if p.page and p.url.lower().endswith(".pdf") else ""
+    return f"[{k}] {p.title}, {p.section}{page}"
 
 
 def is_refusal(raw: str) -> bool:
@@ -144,23 +169,43 @@ def level_note(level: str, cited: list[Passage]) -> str | None:
     return LEVEL_NOTES[level] if any(p.level == level for p in cited) else None
 
 
-def answer_question(question: str, level: str | None = None,
+def choose_level(question: str, history: list[Answer]) -> str:
+    """The level for a question when the user hasn't picked one.
+
+    - A question that names graduate study ("master's", "PhD", …) is graduate.
+    - In a conversation, a follow-up keeps the previous answer's level unless
+      it says "undergraduate"/"undergrad". ("bachelor's" doesn't switch it: in
+      a graduate chat, "do I need a bachelor's in engineering?" is still a
+      graduate admissions question.)
+    - A first question uses the level it names, else the default.
+    """
+    if GRADUATE_RE.search(question):
+        return "graduate"
+    if history:
+        return "undergraduate" if UNDERGRAD_WORD_RE.search(question) else history[-1].level
+    return mentioned_level(question) or config.DEFAULT_LEVEL
+
+
+def answer_question(question: str, level: str | None = None, history: list[Answer] | None = None,
                     retrieve_fn=retrieve, generate_fn=generate) -> Answer:
     """Answer one question. `level` is "undergraduate" or "graduate"; if None
-    it is detected from the question (undergraduate unless it mentions
-    graduate study). `retrieve_fn` and `generate_fn` can be replaced in tests."""
+    it is chosen by choose_level(). `history` holds the earlier answers of a
+    conversation: a follow-up is first rewritten into a standalone question
+    (src/rewrite.py). `retrieve_fn` and `generate_fn` can be replaced in tests."""
     start = time.perf_counter()
-    level = level or detect_level(question)
-    passages = retrieve_fn(question, level)
+    history = history or []
+    level = level or choose_level(question, history)
+    search_question = rewrite_question(question, history, generate_fn)
+    passages = retrieve_fn(search_question, level)
 
     def refuse(reason: str, raw: str = "") -> Answer:
         return Answer(question, level, config.REFUSAL_TEXT, True, reason, passages,
-                      raw=raw, seconds=time.perf_counter() - start)
+                      raw=raw, seconds=time.perf_counter() - start, search_question=search_question)
 
     if not passages or passages[0].score < config.MIN_RETRIEVAL_SCORE:
         return refuse("low_score")
 
-    raw = generate_fn(build_messages(question, passages))
+    raw = generate_fn(build_messages(search_question, passages))
     text, cited = render_citations(raw, passages)
     if not cited:
         return refuse("not_in_passages" if is_refusal(raw) else "no_citations", raw)
@@ -168,4 +213,4 @@ def answer_question(question: str, level: str | None = None,
     # sentence for the rest: keep the answer, drop the sentence.
     text = REFUSAL_RE.sub("", text).strip()
     return Answer(question, level, text, False, None, passages, cited,
-                  level_note(level, cited), raw, time.perf_counter() - start)
+                  level_note(level, cited), raw, time.perf_counter() - start, search_question)

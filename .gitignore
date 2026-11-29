@@ -15,3 +15,4 @@ aus-policy-assistant/chroma/
 
 # Source documents (35 MB; re-download with scripts/fetch_sources.py from data/sources.csv)
 aus-policy-assistant/data/raw/
+aus-policy-assistant/data/excluded/

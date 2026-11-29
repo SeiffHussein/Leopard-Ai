@@ -130,12 +130,12 @@ def test_pdf_without_text_gives_no_sections(tmp_path):
 # ---------------------------------------------------------------- grouping
 
 def test_group_text_before_first_heading():
-    sections = group_into_sections([(None, "intro text"), (1, "A"), (None, "a text")])
+    sections = group_into_sections([(None, "intro text", None), (1, "A", None), (None, "a text", None)])
     assert [s.path for s in sections] == [[], ["A"]]
 
 
 def test_group_skips_headings_without_body():
-    sections = group_into_sections([(1, "A"), (2, "B"), (None, "b text")])
+    sections = group_into_sections([(1, "A", None), (2, "B", None), (None, "b text", None)])
     assert [s.path for s in sections] == [["A", "B"]]
 
 
@@ -394,7 +394,7 @@ def test_body_sentence_at_page_edge_is_not_a_chapter():
 
 
 def test_heading_repeating_its_parent_appears_once():
-    sections = group_into_sections([(0, "Campus Life"), (1, "Campus Life"), (2, "Clubs"), (None, "text")])
+    sections = group_into_sections([(0, "Campus Life", None), (1, "Campus Life", None), (2, "Clubs", None), (None, "text", None)])
     assert sections[0].path == ["Campus Life", "Clubs"]
 
 
@@ -488,3 +488,42 @@ def test_capitalised_the_starts_a_new_heading():
 
 def test_roman_numeral_toc_line_is_not_a_heading():
     assert not looks_like_heading("Directory xiv")
+
+
+# ---------------------------------------------------------------- page numbers
+
+def test_pdf_sections_and_chunks_record_their_start_page(tmp_path, source_row):
+    pdf = tmp_path / "policy.pdf"
+    write_simple_pdf(pdf, [
+        [("Probation", 14, True), "Students below 2.00 are placed on probation."],
+        [("Dismissal", 14, True), "Two semesters on probation can lead to dismissal."],
+        [("Appeals", 14, True), "Students may appeal to the dean."],
+    ])
+    sections = load_pdf(pdf)
+    assert [(s.path[-1], s.page) for s in sections] == [("Probation", 1), ("Dismissal", 2), ("Appeals", 3)]
+    chunks = chunk_document(source_row, sections)
+    assert [c.metadata["page"] for c in chunks] == [1, 2, 3]
+
+
+def test_html_chunks_have_no_page(sample_html, source_row):
+    assert all("page" not in c.metadata for c in chunk_document(source_row, load_html(sample_html)))
+
+
+# ---------------------------------------------------------------- outdated editions
+
+@pytest.mark.parametrize("texts, year", [
+    (["FINANCIAL GRANTS AND SCHOLARSHIPS | ACADEMIC YEAR 2024–2025"], 2024),
+    (["Catalog 2026–27", "replaces the 2025-2026 catalog"], 2026),
+    (["Buses leave at 7:30 from the main gate."], None),
+])
+def test_latest_academic_year(texts, year):
+    from src.ingest import latest_academic_year
+    assert latest_academic_year([Section(["Fees"], texts)]) == year
+
+
+def test_outdated_document_is_flagged_at_ingest(tmp_path, capsys, source_row):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "sample-policy.html").write_text("<h1>Fees</h1><p>Fees for the academic year 2024-2025.</p>")
+    collect_chunks(raw, {"sample-policy": source_row})
+    assert "outdated edition" in capsys.readouterr().out

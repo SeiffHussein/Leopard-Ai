@@ -8,6 +8,10 @@ ROOT = Path(__file__).parent
 RAW_DIR = ROOT / "data" / "raw"
 SOURCES_CSV = ROOT / "data" / "sources.csv"
 
+# Documents should be the current editions. Ingest warns about a document
+# whose most recent academic year ("2024–2025") is older than this one.
+CURRENT_ACADEMIC_YEAR = 2026   # 2026–27
+
 # --- Vector store ---
 CHROMA_DIR = ROOT / "chroma"
 COLLECTION_NAME = "aus_policies"

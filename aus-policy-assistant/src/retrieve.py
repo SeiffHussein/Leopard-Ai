@@ -48,11 +48,31 @@ class Passage:
     doc_id: str
     level: str       # "undergraduate", "graduate" or "all"
     score: float     # cosine similarity to the question, 0-1 (higher is closer)
+    page: int | None = None   # PDF page where the passage's section starts
+
+    @property
+    def link(self) -> str:
+        """The source URL, opening PDFs at the passage's page (…pdf#page=118)."""
+        if self.page and self.url.lower().endswith(".pdf"):
+            return f"{self.url}#page={self.page}"
+        return self.url
+
+
+UNDERGRAD_RE = re.compile(r"\b(?:undergrad\w*|bachelor[’']?s?)\b", re.IGNORECASE)
+
+
+def mentioned_level(question: str) -> str | None:
+    """The level a question names: "graduate", "undergraduate", or None."""
+    if GRADUATE_RE.search(question):
+        return "graduate"
+    if UNDERGRAD_RE.search(question):
+        return "undergraduate"
+    return None
 
 
 def detect_level(question: str) -> str:
-    """"graduate" if the question mentions graduate study, else the default."""
-    return "graduate" if GRADUATE_RE.search(question) else config.DEFAULT_LEVEL
+    """The level the question names, else the default (undergraduate)."""
+    return mentioned_level(question) or config.DEFAULT_LEVEL
 
 
 def level_filter(level: str) -> dict:
@@ -95,5 +115,6 @@ def retrieve(question: str, level: str, k: int = config.TOP_K,
             doc_id=meta["doc_id"],
             level=meta["level"],
             score=1 - distance,            # Chroma returns cosine distance
+            page=meta.get("page"),
         ))
     return passages
