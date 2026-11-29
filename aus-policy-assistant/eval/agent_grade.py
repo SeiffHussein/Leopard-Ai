@@ -1,17 +1,18 @@
-"""Grade the eval answers with Claude subagents (answer-grader).
+"""Grade the eval answers with Claude subagents instead of (or as well as) by hand.
 
     python -m eval.agent_grade export 3     # write 3 blind batches for 3 grader agents
     (each agent reads eval/results/agent/batch_<n>.jsonl, writes out_<n>.jsonl)
     python -m eval.agent_grade import       # check the agents' grades, save agent_grades.jsonl
+    python -m eval.agent_grade agreement    # agent vs Seif on answers both graded
 
 The batches are blind in the same way as eval/grade.py: no retrieval mode,
 a fixed shuffled order, and an answer two modes produced identically appears
 once. All versions of a question are in the same batch, so one grader judges
-them by the same standard. Each entry holds only what a grader needs: the question, the gold answer
-and evidence quote, the system's answer, and the text of each passage it
-cites. The agents never see the pipeline code or the other modes.
+them by the same standard. Each entry holds only what Seif's grading page shows: the question, the
+gold answer and evidence quote, the system's answer, and the text of each
+passage it cites. The agents never see the pipeline code or the other modes.
 The rubric (Seif's standard, written down from his first 20 hand grades) is in
-.claude/agents/answer-grader.md.
+.claude/agents/answer-grader.md; the grading page uses the same three definitions.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ import json
 import sys
 
 from eval import run_eval
-from eval.run_eval import grade_key, grading_queue, load_jsonl, load_questions
+from eval.run_eval import grade_key, grading_queue, load_grades, load_jsonl, load_questions
 
 AGENT_DIR = run_eval.RESULTS / "agent"
 ACCURACY = ("correct", "partial", "wrong")
@@ -99,10 +100,48 @@ def import_grades() -> None:
         print(f"  {len(missing)} answers have no usable agent grade: {missing}")
 
 
+CALIBRATION = run_eval.RESULTS / "calibration_keys.txt"   # Seif's grades the rubric was written from
+
+
+def agreement_lines(agent: dict, seif: dict, keys: list[str]) -> list[str]:
+    acc = [(agent[k]["accuracy"], seif[k]["accuracy"]) for k in keys if seif[k]["accuracy"]]
+    cites = [(v, seif[k]["citations"].get(c)) for k in keys for c, v in agent[k]["citations"].items()
+             if c in seif[k]["citations"]]
+    ok = [(agent[k]["acceptable"], seif[k]["acceptable"]) for k in keys if seif[k]["acceptable"] is not None]
+    wrong = [(a == "wrong", s == "wrong") for a, s in acc]
+    lines = []
+    for name, pairs in (("Accuracy (exact)", acc), ("Wrong vs not wrong", wrong),
+                        ("Citations", cites), ("Acceptable", ok)):
+        if pairs:
+            same = sum(a == s for a, s in pairs)
+            lines.append(f"  {name}: agree on {same} of {len(pairs)} ({100 * same / len(pairs):.0f}%)")
+    for k in keys:
+        if seif[k]["accuracy"] and agent[k]["accuracy"] != seif[k]["accuracy"]:
+            lines.append(f"    {k}: agent {agent[k]['accuracy']}, Seif {seif[k]['accuracy']}  {agent[k].get('note', '')}")
+    return lines
+
+
+def agreement() -> None:
+    """Agent vs Seif, separately on the calibration answers (the rubric was
+    written from Seif's grades of these, so agreement there is optimistic) and
+    on held-out answers Seif graded afterwards (the honest number)."""
+    agent, seif = load_grades(run_eval.AGENT_GRADES), load_grades()
+    calibration = set(CALIBRATION.read_text().split()) if CALIBRATION.exists() else set()
+    both = sorted(set(agent) & set(seif))
+    if not both:
+        sys.exit("No answer has both an agent grade and a grade from Seif yet.")
+    for title, keys in (("Calibration (rubric written from these)", [k for k in both if k in calibration]),
+                        ("Held out (graded after the rubric was fixed)", [k for k in both if k not in calibration])):
+        print(f"{title}: {len(keys)} answers")
+        print("\n".join(agreement_lines(agent, seif, keys)) or "  none yet")
+
+
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "export":
         export(int(sys.argv[2]))
     elif len(sys.argv) == 2 and sys.argv[1] == "import":
         import_grades()
+    elif len(sys.argv) == 2 and sys.argv[1] == "agreement":
+        agreement()
     else:
         sys.exit(__doc__)

@@ -2,7 +2,7 @@
 
     python -m eval.run_eval                 # generate missing answers, then print the table
     python -m eval.run_eval --report-only   # just print the table
-    python -m eval.agent_grade export 3     # then grade with answer-grader subagents
+    streamlit run eval/grade.py             # grade the answers by hand (blind)
 
 Step 1, generate (resumable): every question in eval/questions.jsonl is
 answered by the full pipeline in each retrieval mode (A vector, B hybrid,
@@ -10,9 +10,8 @@ C rerank). Each answer is appended to eval/results/answers_<mode>.jsonl as
 soon as it exists, so a stopped run (the laptop is fanless and throttles)
 continues where it left off.
 
-Step 2, grade, blind: Claude answer-grader subagents (eval/agent_grade.py).
-Hand grading (a grading page, Seif's grades, agent-vs-human agreement) is on
-the git branch human-grading, to revisit later.
+Step 2, grade, blind: Seif by hand (eval/grade.py) and/or a Claude subagent
+(eval/agent_grade.py). Seif's grade wins where both exist.
 
 Step 3, report: automatic metrics (recall@5, MRR, refusals, latency) plus
 the hand grades (answer and citation accuracy) in one table per mode.
@@ -41,6 +40,7 @@ EVAL_DIR = config.ROOT / "eval"
 QUESTIONS = EVAL_DIR / "questions.jsonl"
 CHECKSUM = EVAL_DIR / "questions.sha256"      # written when the set is frozen
 RESULTS = EVAL_DIR / "results"
+GRADES = RESULTS / "grades.jsonl"            # Seif's hand grades (eval/grade.py)
 AGENT_GRADES = RESULTS / "agent_grades.jsonl"  # Claude subagent grades (eval/agent_grade.py)
 SHUFFLE_SEED = 42
 MODE_LABELS = {"vector": "A vector", "hybrid": "B hybrid", "rerank": "C hybrid + rerank"}
@@ -178,8 +178,14 @@ def grading_queue() -> list[dict]:
 
 
 def load_grades(path: Path | None = None) -> dict[str, dict]:
-    """Agent grades by key; a later grade for the same key replaces an earlier one."""
-    return {g["key"]: g for g in load_jsonl(path or AGENT_GRADES)}
+    """Seif's hand grades by key; a later grade for the same key replaces an earlier one."""
+    return {g["key"]: g for g in load_jsonl(path or GRADES)}
+
+
+def all_grades() -> dict[str, dict]:
+    """Grades used in the report: the agent's, with Seif's hand grade
+    replacing the agent's wherever both exist."""
+    return {**load_grades(AGENT_GRADES), **load_grades()}
 
 
 # ---------------------------------------------------------------- step 3: report
@@ -240,11 +246,13 @@ def results_table(items: list[dict], modes: list[str], grades: dict[str, dict]) 
 
 
 def grading_note(grades: dict[str, dict]) -> str:
-    """How the answers were graded, stated under the table."""
+    """Who graded what, stated under the table."""
+    by_agent = sum(g.get("grader") == "agent" for g in grades.values())
+    by_seif = len(grades) - by_agent
     return ("Recall@5/MRR: a passage counts if it contains the evidence quote. Correct/Partial/Wrong, "
             "citation accuracy and acceptable non-refusals: graded blind (mode hidden, order shuffled) "
-            f"against the gold answers by Claude answer-grader subagents ({len(grades)} distinct answers). "
-            "Latency excludes low-score refusals.")
+            f"against the gold answers, {by_seif} answers by the author and {by_agent} by a Claude subagent "
+            "(the author's grade wins where both exist). Latency excludes low-score refusals.")
 
 
 def main() -> None:
@@ -256,14 +264,14 @@ def main() -> None:
     items = load_questions()
     if not args.report_only:
         generate_answers(items, args.modes)
-    grades = load_grades()
+    grades = all_grades()
     table, ungraded = results_table(items, args.modes, grades)
     n_ans = sum(i["category"] == "answerable" for i in items)
     print(f"\n{len(items)} questions ({n_ans} answerable, {len(items) - n_ans} refuse/injection)\n")
     print(table)
     print("\n" + grading_note(grades))
     if ungraded:
-        print(f"\n{ungraded} answers still need a grade: python -m eval.agent_grade export 3")
+        print(f"\n{ungraded} answers still need a grade: streamlit run eval/grade.py")
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "results.md").write_text(table + "\n\n" + grading_note(grades) + "\n", encoding="utf-8")
 

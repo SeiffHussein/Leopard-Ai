@@ -3,7 +3,9 @@
 import json
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
+import config
 from eval import run_eval
 from eval.run_eval import (
     first_relevant_rank, grade_key, is_relevant, load_questions, normalize, summarize,
@@ -120,6 +122,7 @@ def eval_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(run_eval, "QUESTIONS", questions)
     monkeypatch.setattr(run_eval, "CHECKSUM", checksum)
     monkeypatch.setattr(run_eval, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(run_eval, "GRADES", tmp_path / "results" / "grades.jsonl")
     monkeypatch.setattr(run_eval, "AGENT_GRADES", tmp_path / "results" / "agent_grades.jsonl")
     monkeypatch.setattr(run_eval, "warm_up", lambda modes: None)
     calls = []
@@ -141,6 +144,27 @@ def test_generation_saves_each_answer_and_resumes(eval_dir):
     assert [r["id"] for r in saved] == ["q001", "q002"] and saved[0]["cited"] == [0]
     run_eval.generate_answers(items, ["vector", "hybrid"])   # run again: nothing left to do
     assert len(calls) == 4
+
+
+# ---------------------------------------------------------------- the grading page
+
+def test_grading_page_is_blind_and_saves_grades(eval_dir):
+    items, _ = eval_dir
+    run_eval.generate_answers(items, ["vector", "hybrid", "rerank"])   # identical answers in 3 modes
+    at = AppTest.from_file(str(config.ROOT / "eval" / "grade.py"), default_timeout=30).run()
+    page = "\n".join(e.value for e in at.markdown) + "\n".join(e.value for e in at.caption)
+    assert "vector" not in page and "hybrid" not in page and "rerank" not in page   # blind
+    assert "0 of 2 graded" in at.get("progress")[0].proto.text                     # 3 modes, 1 grade each
+
+    first = at.subheader[0].value
+    if first == "probation?":
+        at.radio[0].set_value("correct")
+        at.radio[1].set_value(True)
+    else:
+        at.radio[0].set_value(False)
+    at.button[0].click().run()
+    grades = run_eval.load_grades()
+    assert len(grades) == 1 and at.subheader[0].value != first                     # saved, moved on
 
 
 # ---------------------------------------------------------------- grading by agent
@@ -194,9 +218,14 @@ def test_check_rejects_missing_citation_grades():
     assert "accuracy" in check({"accuracy": "great", "citations": {"1": True, "2": True}}, entry)
 
 
-def test_report_says_who_graded(eval_dir):
-    grades = {"q1:a": {"key": "q1:a", "accuracy": "correct", "grader": "agent"}}
-    assert "Claude answer-grader subagents (1 distinct answers)" in run_eval.grading_note(grades)
+def test_seifs_grade_wins_over_the_agents(eval_dir):
+    run_eval.RESULTS.mkdir(parents=True, exist_ok=True)
+    run_eval.AGENT_GRADES.write_text(json.dumps({"key": "q1:a", "accuracy": "wrong", "grader": "agent"}) + "\n"
+                                     + json.dumps({"key": "q2:b", "accuracy": "partial", "grader": "agent"}) + "\n")
+    run_eval.GRADES.write_text(json.dumps({"key": "q1:a", "accuracy": "correct"}) + "\n")
+    grades = run_eval.all_grades()
+    assert grades["q1:a"]["accuracy"] == "correct" and grades["q2:b"]["accuracy"] == "partial"
+    assert "1 answers by the author and 1 by a Claude subagent" in run_eval.grading_note(grades)
 
 
 # ---------------------------------------------------------------- building the set

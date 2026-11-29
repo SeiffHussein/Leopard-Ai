@@ -101,3 +101,4 @@ One line per decision: date, choice, alternatives considered, why.
   | A vector | 77% | 0.60 | 69% | 11% | 14% | 6% | 89% | 93% | 14.7 / 20.7 s |
   | B hybrid | 80% | 0.61 | 77% | 0% | 17% | 6% | 90% | 100% | 17.1 / 23.6 s |
   | C hybrid + rerank | 86% | 0.65 | 74% | 9% | 11% | 6% | 88% | 100% | 16.4 / 26.1 s |
+- **2026-11-30 (branch `human-grading`): this branch restores hand grading on top of main.** It adds the blind grading page (`streamlit run eval/grade.py`), Seif's hand grades (`eval/results/grades.jsonl`, 45 answers), the calibration keys (his first 20 grades, from which the rubric was written) and `python -m eval.agent_grade agreement` (calibration vs held-out agreement). In the report, Seif's grade replaces the agent's wherever both exist. Open item: re-check the two q033 grades marked wrong (the calendar PDF gives January 18, the same as the gold answer).

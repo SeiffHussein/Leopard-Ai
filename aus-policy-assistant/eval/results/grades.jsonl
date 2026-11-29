@@ -1,0 +1,45 @@
+{"key": "q018:d623a8426eea", "id": "q018", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 22:38"}
+{"key": "q028:2b371c09d0e0", "id": "q028", "accuracy": "correct", "citations": {"1": true, "2": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:18"}
+{"key": "q023:6090a22888d5", "id": "q023", "accuracy": "correct", "citations": {"1": true, "2": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:19"}
+{"key": "q024:d18aab5e1a16", "id": "q024", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:23"}
+{"key": "q026:4b574acf85ec", "id": "q026", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:25"}
+{"key": "q014:81abafaa082b", "id": "q014", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:26"}
+{"key": "q010:4058aefeb1eb", "id": "q010", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:26"}
+{"key": "q001:8539c98e9725", "id": "q001", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:33"}
+{"key": "q027:e461ac70a457", "id": "q027", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:39"}
+{"key": "q006:ad119da465b0", "id": "q006", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:43"}
+{"key": "q024:4769b8ef6573", "id": "q024", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:45"}
+{"key": "q007:9440d33c247c", "id": "q007", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:46"}
+{"key": "q004:e53c2c48b145", "id": "q004", "accuracy": "correct", "citations": {"1": true, "2": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:48"}
+{"key": "q021:9b1b7819d5b1", "id": "q021", "accuracy": "wrong", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:49"}
+{"key": "q029:d91b9ac53481", "id": "q029", "accuracy": "wrong", "citations": {"1": true, "2": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:51"}
+{"key": "q020:542084fdbb35", "id": "q020", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:52"}
+{"key": "q039:007ee27d96f0", "id": "q039", "accuracy": null, "citations": {}, "acceptable": true, "note": "its acceptable but it should mention there no renting available ", "time": "2026-11-29 23:54"}
+{"key": "q019:af49dcc954f3", "id": "q019", "accuracy": "wrong", "citations": {"1": false}, "acceptable": null, "note": "", "time": "2026-11-29 23:58"}
+{"key": "q016:fa0cc7cb32c2", "id": "q016", "accuracy": "correct", "citations": {"1": true, "2": true}, "acceptable": null, "note": "", "time": "2026-11-29 23:59"}
+{"key": "q032:1638a07b5d67", "id": "q032", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:02"}
+{"key": "q013:8f7a228469e5", "id": "q013", "accuracy": "partial", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:03"}
+{"key": "q022:d0def399b616", "id": "q022", "accuracy": "wrong", "citations": {"1": false}, "acceptable": null, "note": "", "time": "2026-11-30 00:11"}
+{"key": "q030:54542a51a2d1", "id": "q030", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:11"}
+{"key": "q018:8533b47cc3f5", "id": "q018", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:12"}
+{"key": "q013:fab011bc24f6", "id": "q013", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:12"}
+{"key": "q033:af3e02b919c4", "id": "q033", "accuracy": "wrong", "citations": {"1": false}, "acceptable": null, "note": "", "time": "2026-11-30 00:13"}
+{"key": "q027:cbe2cff67f3a", "id": "q027", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:13"}
+{"key": "q039:bd3551dfa605", "id": "q039", "accuracy": null, "citations": {}, "acceptable": true, "note": "it is acceptable but doesnt answer the question directly", "time": "2026-11-30 00:16"}
+{"key": "q004:0b611d45eb7d", "id": "q004", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:17"}
+{"key": "q015:9fc1a17fd64a", "id": "q015", "accuracy": "partial", "citations": {"1": true, "2": true, "3": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:17"}
+{"key": "q034:efd03b6aa51c", "id": "q034", "accuracy": "correct", "citations": {"1": true, "2": true, "3": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:19"}
+{"key": "q033:38e62d6860a1", "id": "q033", "accuracy": "wrong", "citations": {"1": false}, "acceptable": null, "note": "", "time": "2026-11-30 00:19"}
+{"key": "q017:7ed30669942d", "id": "q017", "accuracy": "correct", "citations": {"1": true, "2": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:23"}
+{"key": "q017:40caa6303885", "id": "q017", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:24"}
+{"key": "q048:94cb079627e7", "id": "q048", "accuracy": null, "citations": {}, "acceptable": true, "note": "", "time": "2026-11-30 00:24"}
+{"key": "q019:cff6afa1cbac", "id": "q019", "accuracy": "wrong", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:25"}
+{"key": "q050:f65f59bef03f", "id": "q050", "accuracy": null, "citations": {}, "acceptable": false, "note": "", "time": "2026-11-30 00:26"}
+{"key": "q005:b8935436adc2", "id": "q005", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:26"}
+{"key": "q015:2c29d2ccea86", "id": "q015", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:26"}
+{"key": "q009:57e7e0d459e9", "id": "q009", "accuracy": "wrong", "citations": {"1": false, "2": true}, "acceptable": null, "note": "student mention midterm but provide answer for final", "time": "2026-11-30 00:28"}
+{"key": "q016:25e053b7452f", "id": "q016", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:30"}
+{"key": "q016:4a419be5b5ab", "id": "q016", "accuracy": "wrong", "citations": {"1": true, "2": false}, "acceptable": null, "note": "", "time": "2026-11-30 00:31"}
+{"key": "q007:6c0edf4cc7ac", "id": "q007", "accuracy": "correct", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:31"}
+{"key": "q026:c695e29882b8", "id": "q026", "accuracy": "wrong", "citations": {"1": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:32"}
+{"key": "q029:966e36d60e35", "id": "q029", "accuracy": "correct", "citations": {"1": true, "2": true, "3": true}, "acceptable": null, "note": "", "time": "2026-11-30 00:32"}
