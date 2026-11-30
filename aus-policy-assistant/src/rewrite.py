@@ -56,6 +56,10 @@ DEPENDS_RE = re.compile(
     re.IGNORECASE,
 )
 
+# A rewrite that still starts like a follow-up ("What about master's students?") didn't
+# become standalone, even if the model changed a word or two.
+STILL_FOLLOW_UP_RE = re.compile(r"^\s*(?:(?:what|how)\s+about|and)\b", re.IGNORECASE)
+
 # Labels the model sometimes puts before its answer: "Rewritten question: …"
 PREFIX_RE = re.compile(r"^\**\s*(?:(?:standalone|rewritten)(?: question)?|follow-up)\s*:\s*", re.IGNORECASE)
 
@@ -89,14 +93,17 @@ def rewrite_question(question: str, history: list, generate_fn=generate) -> str:
     rewrites it. Safety nets, because an 8B model is not always reliable:
     - a reply that isn't a single question-length line is ignored
     - if the question clearly depends on the conversation (DEPENDS_RE) but
-      the model returned it unchanged, the previous question is put in front
-      of it ("How many credits can I take? what about master's students?"),
-      so retrieval still sees the topic
+      the model returned it unchanged, or its rewrite still starts like a
+      follow-up ("and what about master's students?" -> "What about master's
+      students?"), the previous question is put in front of it ("How many
+      credits can I take? what about master's students?"), so retrieval
+      still sees the topic
     """
     if not history:
         return question
     rewritten = clean_reply(generate_fn(build_messages(question, history)), question)
-    if same_text(rewritten, question) and DEPENDS_RE.search(question):
+    not_standalone = same_text(rewritten, question) or STILL_FOLLOW_UP_RE.search(rewritten)
+    if not_standalone and DEPENDS_RE.search(question):
         previous = history[-1].search_question or history[-1].question
         return f"{previous.rstrip(' ?')}? {question}"
     return rewritten

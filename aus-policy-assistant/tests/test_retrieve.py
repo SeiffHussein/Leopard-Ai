@@ -64,17 +64,17 @@ def fake_query_embed(texts, prefix):
 
 
 def test_undergraduate_search_leaves_out_graduate_documents(collection):
-    passages = retrieve("probation?", "undergraduate", k=5, collection=collection, embed_fn=fake_query_embed)
+    passages = retrieve("probation?", "undergraduate", k=5, collection=collection, embed_fn=fake_query_embed, mode="vector")
     assert {p.doc_id for p in passages} == {"ug-catalog", "student-handbook"}
 
 
 def test_graduate_search_leaves_out_undergraduate_documents(collection):
-    passages = retrieve("probation?", "graduate", k=5, collection=collection, embed_fn=fake_query_embed)
+    passages = retrieve("probation?", "graduate", k=5, collection=collection, embed_fn=fake_query_embed, mode="vector")
     assert {p.doc_id for p in passages} == {"gr-catalog", "student-handbook"}
 
 
 def test_passage_fields(collection):
-    p = retrieve("probation?", "graduate", k=1, collection=collection, embed_fn=fake_query_embed)[0]
+    p = retrieve("probation?", "graduate", k=1, collection=collection, embed_fn=fake_query_embed, mode="vector")[0]
     assert p.text.startswith("Rules for")          # title/section header lines removed
     assert p.section == "Probation" and p.url.startswith("https://example.edu/")
     assert p.score == pytest.approx(1.0)           # identical vectors: cosine similarity 1

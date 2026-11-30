@@ -44,6 +44,10 @@ def calls(monkeypatch):
             ps = [passage(1, level)]
             text = "Pay at [the portal](https://evil.example/pay) ![x](https://evil.example/t.png) <https://evil.example> [1]."
             return Answer(question, level, text, False, None, ps, ps, None)
+        if "Dr. Haddad" in question:                                     # what the guardrail returns
+            from src.guardrails import check_question
+            block = check_question(question)
+            return Answer(question, level, block.message, True, block.kind)
         if "weather" in question:
             return Answer(question, level, config.REFUSAL_TEXT, True, "low_score", [passage(1, level)])
         ps = [passage(1, level), passage(2, level)]
@@ -55,6 +59,8 @@ def calls(monkeypatch):
     monkeypatch.setattr(src.answer, "answer_question", fake_answer)
     monkeypatch.setattr(src.llm, "generate", lambda messages: "OK")
     monkeypatch.setattr(src.retrieve, "get_collection", lambda: None)
+    monkeypatch.setattr(src.retrieve, "get_keyword_index", lambda: None)   # rerank mode warms these up
+    monkeypatch.setattr(src.retrieve, "get_reranker", lambda: None)
     return asked
 
 
@@ -95,6 +101,15 @@ def test_refusal_shows_reason(calls):
     assert config.REFUSAL_TEXT in all_markdown(at)
     assert any("relevance threshold" in c.value for c in at.caption)
     assert not [b for b in at.button if (b.key or "").startswith("switch-")]   # no level switch here
+
+
+def test_guardrail_refusal_shows_its_message_and_reason(calls):
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.chat_input[0].set_value("is Dr. Haddad a strict grader?").run()
+    assert "can't share information or opinions about individual people" in all_markdown(at)
+    assert any("individual person" in c.value for c in at.caption)
+    assert not at.expander                                    # nothing was searched, so no passages panel
+    assert not at.exception
 
 
 def test_sidebar_level_is_passed_to_the_answer(calls):

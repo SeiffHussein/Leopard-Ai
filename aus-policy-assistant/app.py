@@ -16,10 +16,11 @@ import streamlit as st
 from chromadb.errors import NotFoundError
 
 import config
+from src.guardrails import MESSAGES as GUARDRAIL_KINDS
 from src import answer as answering
 from src.answer import Answer, link_citations, source_line
 from src.llm import generate
-from src.retrieve import LEVELS, get_collection
+from src.retrieve import LEVELS, get_collection, get_keyword_index, get_reranker
 from src.rewrite import same_text
 
 REFUSAL_REASONS = {
@@ -27,6 +28,9 @@ REFUSAL_REASONS = {
                   "so the question was not sent to the model."),
     "not_in_passages": "The retrieved passages don't contain the answer.",
     "no_citations": "The model's answer cited no passage, so it can't be shown to come from the documents.",
+    "injection": "Blocked by the input guardrail: the question tries to change the assistant's instructions.",
+    "out_of_scope": "Blocked by the input guardrail: the request isn't about AUS policy.",
+    "personal_data": "Blocked by the input guardrail: the question is about an individual person.",
 }
 # The assistant's picture: the AUS Leopards mascot (assets/leopard_avatar.png,
 # cropped from Seif's photo). Falls back to Streamlit's default icon if missing.
@@ -45,6 +49,10 @@ def warm_up() -> bool:
     """Load the model and the index once per server start, so the first
     question isn't the slow one (the first call after loading is ~20 s)."""
     get_collection()
+    if config.RETRIEVAL_MODE in ("hybrid", "rerank"):
+        get_keyword_index()                 # BM25 over all chunks, built once
+    if config.RETRIEVAL_MODE == "rerank":
+        get_reranker()                      # loads PyTorch and the cross-encoder (~20 s the first time)
     generate([{"role": "user", "content": "Reply with OK."}])
     return True
 
@@ -107,6 +115,9 @@ def show_answer(a: Answer, key: int) -> None:
         st.button(f"Answer for {other} students instead", key=f"switch-{key}",
                   on_click=switch_level, args=(key, other))
 
+    if a.refusal_reason in GUARDRAIL_KINDS:          # blocked before any search: nothing to show
+        st.caption(f"{a.seconds:.1f} s")
+        return
     with st.expander(f"Retrieved passages ({len(a.passages)}, {a.level} documents)"):
         st.caption(f"Cosine similarity to the question, 0–1. The threshold is "
                    f"{config.MIN_RETRIEVAL_SCORE}: below it the question is refused without the model.")
@@ -200,11 +211,14 @@ elif typed:
     question = to_ask = typed
 
 if question:
-    user_box = st.chat_message("user")   # filled after answering, to show "Searched for"
+    # The question shows at once; after answering it is drawn again with "Searched for".
+    user_box = st.chat_message("user").empty()
+    with user_box.container():
+        show_question(question, question, level if switched else None)
     with st.chat_message("assistant", avatar=AVATAR):
         result = ask(to_ask, level, earlier)
         if result:
             history.append({"question": question, "answer": result, "switched": switched})
             show_answer(result, key=len(history) - 1)
-    with user_box:
+    with user_box.container():
         show_question(question, result.search_question if result else to_ask, level if switched else None)

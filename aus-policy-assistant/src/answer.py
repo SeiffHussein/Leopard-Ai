@@ -2,7 +2,10 @@
 them, turn its numbered citations into document links, and refuse when the
 documents don't cover the question.
 
-Refusal happens in three places:
+Refusal happens in four places:
+  0. injection / out_of_scope / personal_data: the input guardrail
+                       (src/guardrails.py) blocks the typed question or its
+                       rewrite before anything is searched
   1. low_score:        the best passage scores below config.MIN_RETRIEVAL_SCORE,
                        so the LLM is not called at all
   2. not_in_passages:  the LLM says the passages don't contain the answer
@@ -21,6 +24,7 @@ import time
 from dataclasses import dataclass, field
 
 import config
+from src.guardrails import check_question, clean_passage_text
 from src.llm import generate
 from src.retrieve import GRADUATE_RE, Passage, mentioned_level, retrieve
 from src.rewrite import rewrite_question
@@ -64,7 +68,7 @@ class Answer:
     level: str                     # the student level that was searched
     text: str                      # answer with citations as [1], [2]: numbers into `citations`
     refused: bool
-    refusal_reason: str | None     # "low_score", "not_in_passages", "no_citations" or None
+    refusal_reason: str | None     # a guardrail kind, "low_score", "not_in_passages", "no_citations" or None
     passages: list[Passage] = field(default_factory=list)   # everything retrieved
     citations: list[Passage] = field(default_factory=list)  # cited passages; [k] is citations[k-1]
     note: str | None = None        # the undergraduate/graduate note, if any
@@ -83,7 +87,9 @@ def format_passages(passages: list[Passage]) -> str:
 
     blocks = []
     for n, p in enumerate(passages, start=1):
-        text = neutralise(p.text, "passage")
+        # Lines that read like instructions to an AI are replaced (src/guardrails.py),
+        # and fake <passage> or <question> tags are defused.
+        text = neutralise(neutralise(clean_passage_text(p.text), "passage"), "question")
         blocks.append(f'<passage number="{n}" document="{attr(p.title)}" section="{attr(p.section)}">\n'
                       f"{text}\n</passage>")
     return "\n\n".join(blocks)
@@ -99,6 +105,16 @@ def build_messages(question: str, passages: list[Passage]) -> list[dict]:
             f"<question>\n{neutralise(question, 'question')}\n</question>\n\n{REMINDER}")
     return [{"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user}]
+
+
+# A last sentence the model left unfinished and uncited: "... [3]. Per the Undergraduate
+# Catalog 2026-27, ..." (it trails off with "..." or "…", after a sentence that ended).
+UNFINISHED_END_RE = re.compile(r"(?<=[.!?\]])\s+[^.!?\[\]\n]*?(?:\s*\.{2,}|\s*…)\s*$")
+
+
+def drop_unfinished_ending(text: str) -> str:
+    """Remove a trailing sentence that trails off ("...") and cites nothing."""
+    return UNFINISHED_END_RE.sub("", text).strip()
 
 
 def render_citations(raw: str, passages: list[Passage]) -> tuple[str, list[Passage]]:
@@ -195,7 +211,18 @@ def answer_question(question: str, level: str | None = None, history: list[Answe
     start = time.perf_counter()
     history = history or []
     level = level or choose_level(question, history)
+
+    def blocked(block, search_question: str) -> Answer:
+        return Answer(question, level, block.message, True, block.kind,
+                      seconds=time.perf_counter() - start, search_question=search_question)
+
+    # Input guardrail: the typed question first (no model call needed), then
+    # the rewrite, which a follow-up could use to smuggle an instruction in.
+    if block := check_question(question):
+        return blocked(block, question)
     search_question = rewrite_question(question, history, generate_fn)
+    if search_question != question and (block := check_question(search_question)):
+        return blocked(block, search_question)
     passages = retrieve_fn(search_question, level)
 
     def refuse(reason: str, raw: str = "") -> Answer:
@@ -213,6 +240,6 @@ def answer_question(question: str, level: str | None = None, history: list[Answe
         return refuse("not_in_passages" if is_refusal(raw) else "no_citations", raw)
     # A cited answer to part of the question may end with the refusal
     # sentence for the rest: keep the answer, drop the sentence.
-    text = REFUSAL_RE.sub("", text).strip()
+    text = drop_unfinished_ending(REFUSAL_RE.sub("", text).strip())
     return Answer(question, level, text, False, None, passages, cited,
                   level_note(level, cited), raw, time.perf_counter() - start, search_question)

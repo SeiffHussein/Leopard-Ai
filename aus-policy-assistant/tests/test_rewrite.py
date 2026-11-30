@@ -62,6 +62,23 @@ def test_unresolved_follow_up_gets_the_previous_question(follow_up):
     assert out == f"how many credits can I take in a semester? {follow_up}"
 
 
+@pytest.mark.parametrize("follow_up, reply", [
+    ("and what about master's students?", "What about master's students?"),   # found recording the demo
+    ("and for part-time students?", "And for part-time students?"),
+    ("what about graduate students?", "What about graduate students at AUS?"),
+])
+def test_rewrite_that_still_starts_like_a_follow_up_gets_the_previous_question(follow_up, reply):
+    history = [turn("what happens if my GPA falls below 2.00?")]
+    out = rewrite_question(follow_up, history, replying(reply))
+    assert out == f"what happens if my GPA falls below 2.00? {follow_up}"
+
+
+def test_a_real_rewrite_is_kept():
+    history = [turn("what happens if my GPA falls below 2.00?")]
+    out = rewrite_question("and how do I get off it?", history, replying("How do I get off academic probation?"))
+    assert out == "How do I get off academic probation?"
+
+
 def test_standalone_question_left_unchanged_is_not_extended():
     out = rewrite_question("how do I pay my tuition fees?", [turn("merit?")], replying("How do I pay my tuition fees?"))
     assert out == "How do I pay my tuition fees?"

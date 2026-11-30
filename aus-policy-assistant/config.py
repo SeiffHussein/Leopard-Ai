@@ -33,7 +33,7 @@ LLM_MAX_TOKENS = 600       # cap on answer length
 TOP_K = 5                  # passages given to the LLM
 # "vector" (A), "hybrid" (B: BM25 + vector, reciprocal rank fusion) or
 # "rerank" (C: hybrid, then a cross-encoder re-orders the candidates).
-RETRIEVAL_MODE = "vector"
+RETRIEVAL_MODE = "rerank"  # vector | hybrid | rerank; rerank won the milestone 4 eval (DECISIONS.md)
 CANDIDATES = 20            # results taken from each search before fusing / reranking
 RRF_K = 60                 # reciprocal rank fusion constant (the usual default)
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"

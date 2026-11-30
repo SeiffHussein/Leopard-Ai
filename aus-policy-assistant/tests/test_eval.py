@@ -101,6 +101,15 @@ def test_summarize_counts_everything():
     assert s["ungraded"] == 0
 
 
+def test_latency_only_times_answers_that_reached_the_model():
+    items = [{"id": "q0", "category": "answerable", "evidence_quote": "x"},
+             {"id": "r1", "category": "injection"}, {"id": "r2", "category": "refuse_out_of_scope"}]
+    results = [result("q0", seconds=10.0), result("q0", seconds=20.0),
+               result("r1", category="injection", refused=True, reason="injection", cited=(), seconds=0.0),
+               result("r2", category="refuse_out_of_scope", refused=True, reason="low_score", cited=(), seconds=0.0)]
+    assert summarize(items, results, {})["latency"].startswith("15.0")      # median of 10 and 20 only
+
+
 def test_ungraded_answers_are_counted():
     items = [{"id": "q0", "category": "answerable", "evidence_quote": "x"}]
     assert summarize(items, [result("q0")], {})["ungraded"] == 1
@@ -160,10 +169,9 @@ def test_cut_off_last_line_is_skipped_so_generation_resumes(eval_dir):
 def test_agent_batches_are_blind_and_grades_are_checked(eval_dir, monkeypatch):
     from eval import agent_grade
     items, _ = eval_dir
-    monkeypatch.setattr(agent_grade, "AGENT_DIR", run_eval.RESULTS / "agent")
     run_eval.generate_answers(items, ["vector", "hybrid", "rerank"])
     agent_grade.export(2)
-    batches = [run_eval.load_jsonl(agent_grade.AGENT_DIR / f"batch_{n}.jsonl") for n in (1, 2)]
+    batches = [run_eval.load_jsonl(agent_grade.agent_dir() / f"batch_{n}.jsonl") for n in (1, 2)]
     entries = [e for b in batches for e in b]
     assert len(entries) == 2                                         # 3 identical modes, graded once
     text = json.dumps(entries)
@@ -174,31 +182,65 @@ def test_agent_batches_are_blind_and_grades_are_checked(eval_dir, monkeypatch):
 
     out = [{"key": ans["key"], "accuracy": "correct", "citations": {"1": True}},
            {"key": inj["key"], "acceptable": "maybe"}]                # unusable: rejected, not saved
-    (agent_grade.AGENT_DIR / "out_1.jsonl").write_text("".join(json.dumps(g) + "\n" for g in out))
+    (agent_grade.agent_dir() / "out_1.jsonl").write_text("".join(json.dumps(g) + "\n" for g in out))
     agent_grade.import_grades()
     saved = run_eval.load_grades(run_eval.AGENT_GRADES)
     assert list(saved) == [ans["key"]] and saved[ans["key"]]["grader"] == "agent"
 
     agent_grade.export(2)                                            # a new export removes old grades
-    assert not list(agent_grade.AGENT_DIR.glob("out_*.jsonl"))
+    assert not list(agent_grade.agent_dir().glob("out_*.jsonl"))
 
 
 def test_all_versions_of_a_question_go_to_one_grader(eval_dir, monkeypatch):
     from eval import agent_grade
-    monkeypatch.setattr(agent_grade, "AGENT_DIR", run_eval.RESULTS / "agent")
     rows = [dict(result(f"q{n}", mode=m, answer=f"{m} answer {n} [1]."), category="answerable")
             for n in range(6) for m in ("vector", "hybrid")]
     monkeypatch.setattr(agent_grade, "grading_queue", lambda: rows)
     monkeypatch.setattr(agent_grade, "load_questions",
                         lambda: [{"id": f"q{n}", "category": "answerable", "gold_answer": "g"} for n in range(6)])
     agent_grade.export(3)
-    batches = [run_eval.load_jsonl(agent_grade.AGENT_DIR / f"batch_{n}.jsonl") for n in (1, 2, 3)]
+    batches = [run_eval.load_jsonl(agent_grade.agent_dir() / f"batch_{n}.jsonl") for n in (1, 2, 3)]
     owners = {}
     for b, entries in enumerate(batches):
         for e in entries:
             owners.setdefault(e["key"].split(":")[0], set()).add(b)
     assert all(len(o) == 1 for o in owners.values()) and len(owners) == 6
     assert [len(b) for b in batches] == [4, 4, 4]
+
+
+def test_export_only_sends_answers_without_a_grade(eval_dir):
+    from eval import agent_grade
+    items, _ = eval_dir
+    run_eval.generate_answers(items, ["vector"])
+    first = run_eval.load_jsonl(run_eval.answers_path("vector"))[0]
+    run_eval.AGENT_GRADES.write_text(json.dumps({"key": grade_key(first), "accuracy": "correct"}) + "\n")
+    agent_grade.export(1)
+    batch = run_eval.load_jsonl(agent_grade.agent_dir() / "batch_1.jsonl")
+    assert [e["key"] for e in batch] == [grade_key(r) for r in run_eval.load_jsonl(run_eval.answers_path("vector"))[1:]]
+
+
+def test_another_results_folder_keeps_answers_and_grades_apart(eval_dir, tmp_path, monkeypatch):
+    items, _ = eval_dir
+    monkeypatch.setattr(run_eval, "RESULTS", run_eval.RESULTS)            # restored after the test
+    monkeypatch.setattr(run_eval, "AGENT_GRADES", run_eval.AGENT_GRADES)
+    run_eval.use_results_dir(tmp_path / "final")
+    assert run_eval.answers_path("rerank") == tmp_path / "final" / "answers_rerank.jsonl"
+    assert run_eval.AGENT_GRADES == tmp_path / "final" / "agent_grades.jsonl"
+    run_eval.generate_answers(items, ["rerank"])
+    assert run_eval.answers_path("rerank").exists()
+
+
+def test_report_counts_only_grades_of_the_run(eval_dir, monkeypatch, capsys):
+    items, _ = eval_dir
+    run_eval.generate_answers(items, ["vector"])
+    graded = [grade_key(r) for r in run_eval.load_jsonl(run_eval.answers_path("vector"))]
+    other = {"key": "q999:old", "accuracy": "wrong", "grader": "agent"}       # from another run
+    run_eval.AGENT_GRADES.write_text("".join(json.dumps(g) + "\n" for g in
+                                     [{"key": k, "accuracy": "correct", "acceptable": True, "citations": {"1": True}}
+                                      for k in graded] + [other]))
+    monkeypatch.setattr("sys.argv", ["run_eval", "--modes", "vector", "--report-only"])
+    run_eval.main()
+    assert f"({len(graded)} distinct answers)" in capsys.readouterr().out
 
 
 def test_check_rejects_missing_citation_grades():

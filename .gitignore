@@ -18,3 +18,4 @@ aus-policy-assistant/data/raw/
 aus-policy-assistant/data/excluded/
 aus-policy-assistant/eval/drafts/source_text/
 aus-policy-assistant/eval/results/run.log
+aus-policy-assistant/eval/results/final/*.log

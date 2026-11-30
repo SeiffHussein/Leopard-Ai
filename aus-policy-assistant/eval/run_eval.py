@@ -44,6 +44,7 @@ RESULTS = EVAL_DIR / "results"
 AGENT_GRADES = RESULTS / "agent_grades.jsonl"  # Claude subagent grades (eval/agent_grade.py)
 SHUFFLE_SEED = 42
 MODE_LABELS = {"vector": "A vector", "hybrid": "B hybrid", "rerank": "C hybrid + rerank"}
+BEFORE_MODEL = ("low_score", "injection", "out_of_scope", "personal_data")   # refusals with no model call
 REFUSE_CATEGORIES = ("refuse_out_of_scope", "refuse_not_in_docs", "injection")
 
 
@@ -87,6 +88,14 @@ def first_relevant_rank(passages: list[dict], evidence_quote: str) -> int | None
 
 
 # ---------------------------------------------------------------- step 1: generate
+
+def use_results_dir(path: Path) -> None:
+    """Keep a run's answers and grades in another folder (e.g. eval/results/final
+    for the system with guardrails), leaving the milestone 4 results untouched."""
+    global RESULTS, AGENT_GRADES
+    RESULTS = Path(path)
+    AGENT_GRADES = RESULTS / "agent_grades.jsonl"
+
 
 def answers_path(mode: str) -> Path:
     return RESULTS / f"answers_{mode}.jsonl"
@@ -211,7 +220,8 @@ def summarize(items: list[dict], results: list[dict], grades: dict[str, dict]) -
     citations = [ok for g in graded for ok in g.get("citations", {}).values()]
     refused_ok = sum(r["refused"] or grades.get(grade_key(r), {}).get("acceptable", False) for r in refuse)
     ungraded_refuse = sum(not r["refused"] and grade_key(r) not in grades for r in refuse)
-    seconds = [r["seconds"] for r in results if r["refusal_reason"] != "low_score"]
+    # Time answers that reached the model; refusals before it (guardrail, low score) take ~0 s.
+    seconds = [r["seconds"] for r in results if r["refusal_reason"] not in BEFORE_MODEL]
 
     return {
         "n_answerable": len(answerable), "n_refuse": len(refuse),
@@ -256,19 +266,23 @@ def grading_note(grades: dict[str, dict]) -> str:
             "citation accuracy and acceptable non-refusals: graded blind (mode hidden, order shuffled) "
             f"against the gold answers by Claude answer-grader subagents ({len(grades)} distinct answers). "
             "MRR@5: a relevant passage below rank 5 counts as 0. "
-            "Latency excludes low-score refusals.")
+            "Latency excludes refusals made before the model is called (guardrail, low score).")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the A/B/C evaluation.")
     parser.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
     parser.add_argument("--report-only", action="store_true", help="don't generate, just print the table")
+    parser.add_argument("--results", type=Path, help="results folder (default eval/results)")
     args = parser.parse_args()
+    if args.results:
+        use_results_dir(args.results)
 
     items = load_questions()
     if not args.report_only:
         generate_answers(items, args.modes)
-    grades = load_grades()
+    in_run = {grade_key(r) for m in args.modes for r in load_jsonl(answers_path(m)) if needs_grade(r)}
+    grades = {k: g for k, g in load_grades().items() if k in in_run}     # only this run's answers
     table, ungraded = results_table(items, args.modes, grades)
     n_ans = sum(i["category"] == "answerable" for i in items)
     print(f"\n{len(items)} questions ({n_ans} answerable, {len(items) - n_ans} refuse/injection)\n")
